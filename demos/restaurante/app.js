@@ -1,0 +1,680 @@
+(function() {
+  "use strict";
+  const C = window.SITE_CONFIG;
+  const VB = window.VB;
+  if (!C || !VB) {
+    console.error("Falta config.js o bot.js");
+    return;
+  }
+  VB.prospecto(C, {
+    suave: false
+  });
+  const S = C.secciones || {};
+  const N = C.negocio || {};
+  C.contacto = C.contacto || {};
+  const NUM = C.contacto.whatsapp;
+  const M = Object.assign({
+    general: "Hola, quiero información de {negocio}.",
+    reservacion: "Hola, quiero reservar mesa para {personas} el {fecha}, {hora}, a nombre de {nombre}. {nota}",
+    pedidoInicio: "Hola, quiero hacer un pedido:"
+  }, C.contacto.mensajes || {});
+  const e = VB.esc;
+  const ZONA = C.zonaHoraria || VB.zona;
+  const H = N.horario || [];
+  const T = Object.assign({
+    pedido: "Pedido",
+    tuPedido: "Tu pedido",
+    total: "Total",
+    verPedido: "Ver pedido",
+    continuarPedido: "Revisar y enviar pedido",
+    carritoVacio: "Aún no agregas nada. Elige algo del menú.",
+    loMasPedido: "Lo más pedido",
+    entrega: "Entrega",
+    direccion: "Dirección",
+    tuNombre: "Tu nombre",
+    notas: "Notas (opcional)",
+    personas: "Personas",
+    fecha: "Fecha",
+    hora: "Hora",
+    aNombreDe: "A nombre de",
+    algoQueSaber: "Algo que debamos saber (opcional)",
+    sinHoras: "Ese día ya no tenemos horarios para reservar. Elige otra fecha.",
+    escribir: "Escríbenos por WhatsApp",
+    llamar: "Llamar",
+    cerradoAviso: "Ahora estamos cerrados. Abrimos {cuando}. Puedes mandar tu pedido y lo preparamos en cuanto abramos.",
+    notaFueraHorario: "Lo mando fuera de horario: lo preparan en cuanto abran.",
+    errorVacio: "Agrega al menos un platillo del menú.",
+    errorMinimo: "El pedido mínimo a domicilio es de {minimo}. Te faltan {falta}.",
+    errorDireccion: "Escribe la dirección de entrega.",
+    errorNombre: "Escribe tu nombre para el pedido.",
+    errorReservaNombre: "Escribe a nombre de quién va la reservación.",
+    errorFecha: "Elige una fecha de hoy en adelante.",
+    errorHora: "Elige una hora disponible para ese día.",
+    buscar: "Buscar: pastor, horchata…",
+    sinResultados: "No encontramos platillos con esa búsqueda.",
+    quitarFiltros: "Quitar filtros",
+    enTuPedido: "en tu pedido",
+    agregarAlPedido: "Agregar",
+    paraCuando: "¿Para cuándo?",
+    enCuantoAbran: "En cuanto abran",
+    para: "Para"
+  }, C.textos || {});
+  VB.applyColors(C.colores);
+  VB.injectCSS();
+  VB.analytics(C.analitica);
+  const ahora = () => VB.ahora(ZONA);
+  const A0 = ahora();
+  const diaHoy = A0.dia;
+  const cuandoAbre = a => {
+    const p = VB.proximaApertura(H, a.dia, a.min);
+    if (!p) return "";
+    return (p.enDias === 0 ? "hoy " : p.enDias === 1 ? "mañana " : "el " + VB.DIAS[p.dia] + " ") + VB.aLas(p.turno.txtAbre);
+  };
+  const estadoAbierto = () => {
+    const a = ahora();
+    const t = VB.turnoActivo(H, a.dia, a.min);
+    if (t) return {
+      abierto: true,
+      texto: "Abierto, cierra " + VB.aLas(t.txtCierra)
+    };
+    const c = cuandoAbre(a);
+    return {
+      abierto: false,
+      texto: c ? "Cerrado, abre " + c : "Cerrado"
+    };
+  };
+  const rangoDia = d => VB.turnosDe(H, d).map(t => VB.hora12(t.txtAbre) + " a " + VB.hora12(t.txtCierra)).join(" y ");
+  const horarioHoyTexto = (() => {
+    const r = rangoDia(diaHoy);
+    return r ? "de " + r : "cerrado";
+  })();
+  const horarioHoyFrase = (() => {
+    const r = rangoDia(diaHoy);
+    if (r) return "Hoy abrimos de " + r + (/\.$/.test(r) ? "" : ".");
+    const c = cuandoAbre(A0);
+    return "Hoy no abrimos" + (c ? "; te esperamos " + c : "") + ".";
+  })();
+  const promoHoy = S.promos && S.promos.porDia && S.promos.porDia[diaHoy] || "";
+  const mxn = n => "$" + Number(n || 0).toLocaleString("es-MX");
+  const BTN = {
+    primario: "inline-flex items-center justify-center gap-2 h-14 px-7 rounded-full bg-acento text-white font-bold text-[17px] hover:brightness-110 active:scale-[.98] transition",
+    claro: "inline-flex items-center justify-center gap-2 h-14 px-7 rounded-full bg-white text-acento font-bold text-[17px] hover:bg-white/90 active:scale-[.98] transition",
+    contorno: "inline-flex items-center justify-center gap-2 h-14 px-7 rounded-full border-2 border-white text-white font-bold text-[17px] hover:bg-white/10 active:scale-[.98] transition",
+    oscuro: "inline-flex items-center justify-center gap-2 h-14 px-7 rounded-full bg-texto text-white font-bold text-[17px] hover:brightness-125 active:scale-[.98] transition",
+    linea: "inline-flex items-center justify-center gap-2 h-14 px-7 rounded-full border-2 border-texto text-texto font-bold text-[17px] hover:bg-texto hover:text-white active:scale-[.98] transition"
+  };
+  const ETIQUETA = {
+    Favorito: "bg-acentoSuave text-texto",
+    Picante: "bg-[#FFE1E1] text-[#B42318]",
+    Vegetariano: "bg-[#DDF5E3] text-[#11643A]",
+    Nuevo: "bg-acento text-white"
+  };
+  const slug = t => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-");
+  const campo = "w-full h-12 rounded-xl border border-textoSuave/40 bg-fondo px-4 text-[16px] focus:border-acento focus:outline-none focus:ring-2 focus:ring-acento/25";
+  const PLATILLOS = {};
+  const CATS = S.menu && S.menu.categorias || [];
+  CATS.forEach(cat => (cat.platillos || []).forEach(p => {
+    const id = slug(cat.nombre + "-" + p.nombre);
+    p._id = id;
+    PLATILLOS[id] = p;
+  }));
+  const conFotos = Object.values(PLATILLOS).some(p => p.foto);
+  const botonMas = (p, extra) => '<button type="button" data-mas="' + p._id + '" class="w-11 h-11 rounded-full bg-acento text-white grid place-items-center active:scale-95 transition ' + (extra || "") + '" aria-label="Agregar ' + e(p.nombre) + '"><i data-lucide="plus" class="w-5 h-5"></i></button>';
+  const R = {};
+  R.avisoDemo = s => '<aside aria-label="Aviso de demostración" class="bg-texto text-white text-sm"><div class="mx-auto max-w-6xl px-2 sm:px-4 flex items-center gap-1">' + '<a href="../../" class="inline-flex items-center justify-center gap-1.5 min-h-11 min-w-11 px-3 opacity-90 hover:opacity-100 shrink-0" aria-label="Volver a VoltBeam"><i data-lucide="arrow-left" class="w-4 h-4"></i></a>' + '<p class="flex-1 truncate opacity-90"><span class="sm:hidden">Demo VoltBeam</span><span class="hidden sm:inline">' + e(s.texto) + "</span></p>" + '<button type="button" data-compartir class="shrink-0 inline-flex items-center gap-1.5 min-h-11 min-w-11 justify-center px-3 font-semibold" aria-label="Compartir esta demo"><i data-lucide="share-2" class="w-4 h-4"></i><span class="hidden sm:inline">Compartir</span></button>' + '<a href="' + e(VB.waUrl(s.numero, s.mensaje)) + '" target="_blank" rel="noopener" data-origen="aviso-demo" class="shrink-0 inline-flex items-center min-h-11 px-3 font-semibold underline underline-offset-4">' + e(s.enlaceTexto) + "</a>" + "</div></aside>";
+  const puntoEstado = (st, claro) => '<span data-estado-punto class="w-2 h-2 rounded-full ' + (st.abierto ? claro ? "bg-[#4ADE80]" : "bg-[#16A34A]" : claro ? "bg-white/60" : "bg-textoSuave/60") + '"></span>';
+  R.menuSuperior = () => {
+    const st = estadoAbierto();
+    return '<header class="sticky top-0 z-50 bg-fondo/90 backdrop-blur-md border-b border-linea">' + '<nav class="mx-auto max-w-6xl h-16 px-3 sm:px-5 flex items-center gap-3" aria-label="Principal">' + '<a href="#inicio" class="font-extrabold text-2xl tracking-[-0.04em] mr-auto min-h-11 inline-flex items-center px-2">' + e(N.nombre) + "</a>" + '<span id="estado" class="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-textoSuave">' + puntoEstado(st) + "<span data-estado-texto>" + e(st.texto) + "</span></span>" + (activo("menu") ? '<button type="button" data-abrir-carrito class="relative inline-flex items-center gap-2 h-11 pl-3.5 pr-4 rounded-full bg-acento text-white text-sm font-bold"><i data-lucide="shopping-bag" class="w-[18px] h-[18px]"></i>' + e(T.pedido) + '<span data-cuenta class="hidden min-w-5 h-5 px-1 rounded-full bg-acentoSuave text-texto text-xs font-extrabold place-items-center"></span></button>' : "") + "</nav>" + "</header>";
+  };
+  R.hero = s => {
+    const st = estadoAbierto();
+    const favoritos = Object.values(PLATILLOS).filter(p => p.etiqueta === "Favorito").concat(Object.values(PLATILLOS).filter(p => p.etiqueta !== "Favorito")).slice(0, 4);
+    return '<section id="inicio" class="bg-acento text-white px-5 pt-10 pb-16 sm:pt-16 sm:pb-24 overflow-hidden">' + '<div class="mx-auto max-w-6xl grid lg:grid-cols-[1.25fr_.75fr] gap-12 items-center">' + "<div>" + '<p class="inline-flex sm:hidden items-center gap-2 text-sm font-semibold text-white">' + puntoEstado(st, true) + "<span data-estado-texto>" + e(st.texto) + "</span></p>" + '<p class="hidden sm:block font-semibold text-white">' + e(N.tipo) + ", " + e(N.direccion) + "</p>" + '<h1 class="mt-4 font-extrabold text-[3.1rem] leading-[.95] sm:text-[5.5rem] tracking-[-0.045em] max-w-4xl text-balance">' + e(s.titulo) + "</h1>" + '<p class="mt-6 text-lg sm:text-xl text-white max-w-xl leading-relaxed">' + e(s.subtitulo) + "</p>" + '<div class="mt-8 flex flex-col sm:flex-row gap-3">' + (activo("menu") ? '<a href="#menu" class="' + BTN.claro + '"><i data-lucide="utensils" class="w-5 h-5"></i>' + e(s.botonMenu || "Ver el menú") + "</a>" : "") + (activo("reservar") ? '<a href="#reservar" class="' + BTN.contorno + '"><i data-lucide="calendar-days" class="w-5 h-5"></i>' + e(s.botonReservar || "Reservar mesa") + "</a>" : "") + "</div>" + (activo("promos") && promoHoy ? '<div class="mt-12 sm:mt-14 inline-block max-w-md -rotate-2 rounded-2xl bg-acentoSuave text-texto px-5 py-4 shadow-[6px_6px_0_rgb(var(--c-texto))]">' + '<p class="text-sm font-bold">Hoy, ' + VB.DIAS[diaHoy] + "</p>" + '<p class="mt-1 text-xl font-extrabold leading-snug tracking-[-0.02em]">' + e(promoHoy) + "</p>" + "</div>" : "") + "</div>" + (activo("menu") && favoritos.length ? '<aside class="hidden lg:block rounded-[2rem] bg-fondo text-texto p-6 shadow-[10px_10px_0_rgb(var(--c-texto))] rotate-1" aria-label="' + e(T.loMasPedido) + '">' + '<h2 class="text-2xl font-extrabold tracking-[-0.03em]">' + e(T.loMasPedido) + "</h2>" + '<ul class="mt-3 divide-y divide-linea">' + favoritos.map(p => '<li class="py-3 flex items-center gap-3"><div class="flex-1 min-w-0"><p class="font-bold leading-tight">' + e(p.nombre) + '</p><p class="text-sm text-textoSuave">' + mxn(p.precio) + '</p></div><div data-control="' + p._id + '"></div></li>').join("") + "</ul>" + '<a href="#menu" class="mt-3 inline-flex items-center gap-1.5 min-h-11 font-bold text-acento hover:underline underline-offset-4">Ver el menú completo<i data-lucide="arrow-down" class="w-4 h-4"></i></a>' + "</aside>" : "") + "</div>" + "</section>";
+  };
+  R.promos = s => {
+    const orden = [ 1, 2, 3, 4, 5, 6, 0 ];
+    const porDia = s.porDia || {};
+    return '<section id="promos" class="py-14 sm:py-20"><div class="mx-auto max-w-6xl">' + '<h2 class="px-5 font-extrabold text-[2rem] sm:text-5xl tracking-[-0.035em]">' + e(s.titulo) + "</h2>" + '<ul class="mt-8 px-5 flex gap-3 overflow-x-auto sin-barra snap-x scroll-px-5 pb-2" tabindex="0" aria-label="Promociones de la semana">' + orden.filter(d => porDia[d]).map(d => '<li class="snap-start shrink-0 w-[15.5rem] rounded-2xl p-5 ' + (d === diaHoy ? "bg-acentoSuave" : "bg-superficie") + '">' + '<p class="flex items-center justify-between text-sm font-bold"><span>' + VB.DIAS_CORTOS[d] + "</span>" + (d === diaHoy ? '<span class="rounded-full bg-texto text-white px-2.5 py-0.5 text-xs">Hoy</span>' : "") + "</p>" + '<p class="mt-3 font-semibold leading-snug">' + e(porDia[d]) + "</p>" + "</li>").join("") + "</ul>" + "</div></section>";
+  };
+  const sinAcentos = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const etiquetasDe = p => [].concat(p.etiquetas || [], p.etiqueta ? [ p.etiqueta ] : []);
+  const fila = p => '<li class="py-5 flex gap-4 items-start" data-buscar="' + e(sinAcentos(p.nombre + " " + p.descripcion)) + '" data-etiquetas="' + e(etiquetasDe(p).join(",")) + '">' + (conFotos ? p.foto ? '<img src="' + e(p.foto) + '" alt="" loading="lazy" decoding="async" width="88" height="88" class="w-[88px] h-[88px] rounded-2xl object-cover bg-superficie shrink-0">' : '<span class="w-[88px] h-[88px] rounded-2xl bg-superficie text-textoSuave/60 grid place-items-center shrink-0" aria-hidden="true"><i data-lucide="utensils" class="w-7 h-7"></i></span>' : "") + '<div class="flex-1 min-w-0">' + '<p class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="text-lg font-bold leading-tight">' + e(p.nombre) + "</span>" + (p.etiqueta ? '<span class="rounded-full px-2 py-0.5 text-xs font-bold ' + (ETIQUETA[p.etiqueta] || "bg-superficie") + '">' + e(p.etiqueta) + "</span>" : "") + "</p>" + '<p class="mt-1 text-textoSuave leading-snug">' + e(p.descripcion) + "</p>" + '<p class="mt-2 font-bold">' + mxn(p.precio) + "</p>" + "</div>" + '<div class="shrink-0 pt-1" data-control="' + p._id + '"></div>' + "</li>";
+  R.menu = s => '<section id="menu" class="pb-16 sm:pb-24">' + '<nav class="sticky top-16 z-40 bg-fondo/95 backdrop-blur border-b border-linea" aria-label="Categorías del menú">' + '<div class="mx-auto max-w-6xl px-5 py-2 flex items-center gap-2 overflow-x-auto sin-barra">' + CATS.map((cat, i) => '<a href="#cat-' + slug(cat.nombre) + '" data-tab="cat-' + slug(cat.nombre) + '"' + (i === 0 ? ' aria-current="true"' : "") + ' class="shrink-0 rounded-full px-4 h-11 inline-flex items-center text-[15px] font-semibold border transition ' + (i === 0 ? "bg-texto text-white border-texto" : "border-linea text-textoSuave hover:text-texto") + '">' + e(cat.nombre) + "</a>").join("") + "</div>" + "</nav>" + '<div class="mx-auto max-w-6xl px-5 lg:grid lg:grid-cols-[1fr_340px] lg:gap-12">' + "<div>" + '<div class="pt-10 flex items-end justify-between gap-4"><h2 class="font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.045em] leading-none">' + e(s.titulo) + '</h2><p class="text-sm text-textoSuave text-right">' + e(s.nota || "") + "</p></div>" + (s.buscador !== false || (s.filtros || []).length ? '<div class="mt-6 flex flex-col sm:flex-row gap-3">' + (s.buscador !== false ? '<label class="relative flex-1"><span class="sr-only">Buscar en el menú</span><i data-lucide="search" class="w-5 h-5 absolute left-3.5 top-3.5 text-textoSuave pointer-events-none"></i><input id="buscar-menu" type="search" autocomplete="off" placeholder="' + e(T.buscar) + '" class="' + campo + ' pl-11"></label>' : "") + ((s.filtros || []).length ? '<div class="flex gap-2" role="group" aria-label="Filtrar">' + s.filtros.map(f => '<button type="button" data-filtro="' + e(f) + '" aria-pressed="false" class="inline-flex items-center h-12 px-4 rounded-full border border-textoSuave/40 font-semibold aria-pressed:bg-texto aria-pressed:text-white aria-pressed:border-texto">' + e(f) + "</button>").join("") + "</div>" : "") + "</div>" + '<div id="menu-vacio" class="hidden mt-8 rounded-2xl bg-superficie p-6 text-center" role="status"><p class="font-semibold">' + e(T.sinResultados) + '</p><button type="button" data-limpiar-filtros class="mt-3 inline-flex items-center min-h-11 px-5 rounded-full bg-texto text-white font-bold">' + e(T.quitarFiltros) + "</button></div>" : "") + CATS.map(cat => '<div id="cat-' + slug(cat.nombre) + '" data-cat class="pt-10">' + '<h3 class="text-xl font-extrabold tracking-[-0.02em] pb-3 border-b-2 border-texto">' + e(cat.nombre) + "</h3>" + '<ul class="divide-y divide-linea">' + (cat.platillos || []).map(fila).join("") + "</ul>" + "</div>").join("") + "</div>" + '<aside class="hidden lg:block pt-10" aria-label="' + e(T.tuPedido) + '"><div class="sticky top-36 rounded-3xl border-2 border-texto p-6">' + '<h2 class="text-2xl font-extrabold tracking-[-0.03em]">' + e(T.tuPedido) + "</h2>" + '<ul data-lista-lateral class="mt-3 divide-y divide-linea max-h-[45vh] overflow-y-auto"></ul>' + '<p data-vacio-lateral class="py-6 text-textoSuave">' + e(T.carritoVacio) + "</p>" + '<div class="mt-3 pt-3 border-t border-linea flex items-center justify-between"><span class="text-textoSuave">' + e(T.total) + '</span><span class="text-2xl font-extrabold" data-total>$0</span></div>' + '<button type="button" data-abrir-carrito class="' + BTN.primario + ' w-full mt-4"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(T.continuarPedido) + "</button>" + "</div></aside>" + "</div>" + "</section>";
+  R.reservar = s => '<section id="reservar" class="px-5 py-16 sm:py-24 bg-superficie"><div class="mx-auto max-w-6xl grid lg:grid-cols-[.9fr_1.1fr] gap-10 items-start">' + "<div>" + '<h2 class="font-extrabold text-[2.4rem] sm:text-6xl tracking-[-0.045em] leading-[.98]">' + e(s.titulo) + "</h2>" + '<p class="mt-4 text-lg text-textoSuave max-w-md">' + e(s.subtitulo) + "</p>" + "</div>" + '<form id="form-reserva" class="rounded-3xl bg-fondo border border-linea p-6 sm:p-8 space-y-6" novalidate>' + '<div role="group" aria-labelledby="lbl-personas"><p id="lbl-personas" class="text-sm font-semibold text-textoSuave">' + e(T.personas) + "</p>" + '<div class="mt-2 flex items-center gap-4"><button type="button" data-personas="-1" class="w-12 h-12 rounded-full border border-textoSuave/40 grid place-items-center" aria-label="Menos personas"><i data-lucide="minus" class="w-5 h-5"></i></button>' + '<output id="personas" class="text-3xl font-extrabold tabular-nums w-10 text-center" aria-live="polite">2</output>' + '<button type="button" data-personas="1" class="w-12 h-12 rounded-full border border-textoSuave/40 grid place-items-center" aria-label="Más personas"><i data-lucide="plus" class="w-5 h-5"></i></button></div></div>' + '<label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.fecha) + '</span><input type="date" name="fecha" required class="mt-2 ' + campo + '"></label>' + '<fieldset><legend class="text-sm font-semibold text-textoSuave">' + e(T.hora) + '</legend><div id="horas-reserva" class="mt-2 flex flex-wrap gap-2"></div></fieldset>' + '<label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.aNombreDe) + '</span><input name="nombre" required autocomplete="name" placeholder="Tu nombre" class="mt-2 ' + campo + '"></label>' + '<label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.algoQueSaber) + '</span><input name="nota" maxlength="120" placeholder="Es cumpleaños, silla para bebé…" class="mt-2 ' + campo + '"></label>' + '<p id="error-reserva" class="hidden text-sm font-semibold text-[#B42318]" role="alert"></p>' + '<button type="submit" class="' + BTN.primario + ' w-full"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(s.boton || "Pedir reservación") + "</button>" + "</form>" + "</div></section>";
+  R.ubicacion = s => {
+    const orden = [ 1, 2, 3, 4, 5, 6, 0 ];
+    return '<section id="ubicacion" class="px-5 py-16 sm:py-24"><div class="mx-auto max-w-6xl grid md:grid-cols-2 gap-10">' + "<div>" + '<h2 class="font-extrabold text-[2.4rem] sm:text-5xl tracking-[-0.04em]">' + e(s.titulo) + "</h2>" + '<p class="mt-4 text-lg flex gap-2.5"><i data-lucide="map-pin" class="w-5 h-5 mt-1 text-acento"></i>' + e(N.direccion) + "</p>" + '<div class="mt-6 flex flex-col sm:flex-row flex-wrap gap-3">' + '<a href="' + e(N.mapsUrl) + '" target="_blank" rel="noopener" class="' + BTN.oscuro + '"><i data-lucide="navigation" class="w-5 h-5"></i>' + e(s.botonMaps || "Cómo llegar") + "</a>" + '<a href="' + e(VB.waUrl(NUM, VB.fill(M.general, {
+      negocio: N.nombre
+    }))) + '" target="_blank" rel="noopener" data-origen="ubicacion" class="' + BTN.linea + '"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(T.escribir) + "</a>" + (N.telefono ? '<a href="tel:' + e(N.telefono) + '" class="' + BTN.primario + '"><i data-lucide="phone" class="w-5 h-5"></i>' + e(T.llamar) + "</a>" : "") + "</div>" + "</div>" + '<dl class="divide-y divide-linea border-y border-linea">' + orden.map(d => {
+      const r = rangoDia(d);
+      return '<div class="flex justify-between py-3 ' + (d === diaHoy ? "font-bold" : "") + '"><dt class="capitalize">' + VB.DIAS[d] + (d === diaHoy ? " (hoy)" : "") + '</dt><dd class="' + (d === diaHoy ? "" : "text-textoSuave") + '">' + (r || "Cerrado") + "</dd></div>";
+    }).join("") + "</dl>" + "</div></section>";
+  };
+  R.ctaFinal = s => '<section class="px-5 pb-16"><div class="mx-auto max-w-6xl rounded-[2rem] bg-acentoSuave px-6 py-12 sm:p-16 flex flex-col sm:flex-row sm:items-center justify-between gap-6">' + '<h2 class="font-extrabold text-[2.4rem] sm:text-6xl tracking-[-0.045em] leading-none">' + e(s.titulo) + "</h2>" + '<a href="#menu" class="' + BTN.oscuro + '"><i data-lucide="shopping-bag" class="w-5 h-5"></i>' + e(s.boton) + "</a>" + "</div></section>";
+  R.footer = () => '<footer class="px-5 pt-4 pb-32"><div class="mx-auto max-w-6xl border-t border-linea pt-8 flex flex-col sm:flex-row gap-3 justify-between text-sm text-textoSuave">' + '<p><span class="font-extrabold text-texto text-base tracking-[-0.03em]">' + e(N.nombre) + "</span>, " + e(N.direccion) + "</p>" + '<p>Sitio por <a href="../../" class="font-semibold text-texto hover:text-acento">VoltBeam</a></p>' + "</div></footer>";
+  const P = Object.assign({
+    tiposEntrega: [ "Para recoger", "A domicilio" ],
+    minimoDomicilio: 0,
+    boton: "Enviar pedido por WhatsApp"
+  }, S.pedido || {});
+  const carritoHTML = () => '<button type="button" id="barra-carrito" data-abrir-carrito class="hidden lg:!hidden fixed z-[55] left-3 right-3 bottom-3 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[380px] h-16 rounded-2xl bg-texto text-white px-5 items-center justify-between shadow-2xl">' + '<span class="flex items-center gap-3 font-bold"><i data-lucide="shopping-bag" class="w-5 h-5"></i><span data-cuenta-texto></span></span><span class="font-extrabold text-lg" data-total></span>' + "</button>" + '<div id="velo" class="velo fixed inset-0 z-[80] bg-black/40" data-open="false"></div>' + '<section id="hoja" class="hoja fixed z-[90] inset-x-0 bottom-0 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[420px] max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-fondo shadow-2xl" role="dialog" aria-labelledby="titulo-hoja" data-open="false">' + '<header class="flex items-center justify-between px-5 pt-4 pb-2"><h2 id="titulo-hoja" class="text-2xl font-extrabold tracking-[-0.03em]">' + e(T.tuPedido) + '</h2><button type="button" data-cerrar-carrito class="w-11 h-11 rounded-full bg-superficie grid place-items-center" aria-label="Cerrar"><i data-lucide="x" class="w-5 h-5"></i></button></header>' + '<form id="form-pedido" class="flex-1 overflow-y-auto px-5 pb-5" novalidate>' + '<p id="aviso-cerrado" class="hidden mt-1 mb-2 rounded-2xl bg-acentoSuave text-texto p-3.5 text-[15px] font-semibold leading-snug"></p>' + '<ul id="lista-carrito" class="divide-y divide-linea"></ul>' + '<p id="carrito-vacio" class="py-10 text-center text-textoSuave">' + e(T.carritoVacio) + "</p>" + '<div id="datos-pedido" class="space-y-5 pt-4">' + '<fieldset><legend class="text-sm font-semibold text-textoSuave">' + e(T.entrega) + '</legend><div class="mt-2 grid grid-cols-2 gap-2">' + P.tiposEntrega.map((t, i) => '<label class="cursor-pointer"><input type="radio" name="entrega" value="' + e(t) + '" class="peer sr-only"' + (i === 0 ? " checked" : "") + '><span class="flex items-center justify-center h-12 rounded-xl border border-textoSuave/40 font-semibold peer-checked:bg-texto peer-checked:text-white peer-checked:border-texto peer-focus-visible:ring-2 peer-focus-visible:ring-acento">' + e(t) + "</span></label>").join("") + "</div></fieldset>" + '<div id="bloque-domicilio" class="hidden space-y-2"><label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.direccion) + '</span><input name="direccion" autocomplete="street-address" placeholder="Calle, número y colonia" class="mt-2 ' + campo + '"></label><p class="text-sm text-textoSuave">' + e(P.notaDomicilio || "") + "</p></div>" + '<div id="bloque-programar" class="hidden"><label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.paraCuando) + '</span><div class="relative mt-2"><select name="programar" class="' + campo + ' appearance-none pr-10"></select><i data-lucide="chevron-down" class="w-5 h-5 absolute right-3 top-3.5 text-textoSuave pointer-events-none"></i></div></label></div>' + '<label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.tuNombre) + '</span><input name="nombre" autocomplete="name" placeholder="Para saber de quién es" class="mt-2 ' + campo + '"></label>' + '<label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.notas) + '</span><input name="notas" maxlength="140" placeholder="Sin cebolla, salsa aparte…" class="mt-2 ' + campo + '"></label>' + "</div>" + "</form>" + '<footer class="border-t border-linea px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">' + '<p id="error-pedido" class="hidden mb-3 text-sm font-semibold text-[#B42318]" role="alert"></p>' + '<div class="flex items-center justify-between mb-3"><span class="text-textoSuave">' + e(T.total) + '</span><span class="text-2xl font-extrabold" data-total>$0</span></div>' + '<button type="submit" form="form-pedido" class="' + BTN.primario + ' w-full"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(P.boton) + "</button>" + "</footer>" + "</section>" + '<section id="hoja-opciones" class="hoja fixed z-[92] inset-x-0 bottom-0 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[420px] max-h-[88dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-fondo shadow-2xl" role="dialog" aria-labelledby="titulo-opciones" data-open="false">' + '<header class="flex items-start justify-between gap-3 px-5 pt-4 pb-2"><div><h2 id="titulo-opciones" class="text-2xl font-extrabold tracking-[-0.03em]"></h2><p id="precio-opciones" class="text-textoSuave"></p></div><button type="button" data-cerrar-opciones class="w-11 h-11 rounded-full bg-superficie grid place-items-center shrink-0" aria-label="Cerrar"><i data-lucide="x" class="w-5 h-5"></i></button></header>' + '<form id="form-opciones" class="flex-1 overflow-y-auto px-5 pb-4 space-y-5" novalidate></form>' + '<footer class="border-t border-linea px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] flex items-center gap-3">' + '<div class="flex items-center gap-1 rounded-full bg-superficie p-0.5"><button type="button" id="op-menos" class="w-11 h-11 rounded-full bg-fondo grid place-items-center" aria-label="Uno menos"><i data-lucide="minus" class="w-4 h-4"></i></button><output id="op-q" class="w-6 text-center font-extrabold tabular-nums" aria-live="polite">1</output><button type="button" id="op-mas" class="w-11 h-11 rounded-full bg-fondo grid place-items-center" aria-label="Uno más"><i data-lucide="plus" class="w-4 h-4"></i></button></div>' + '<button type="submit" form="form-opciones" id="op-agregar" class="' + BTN.primario + ' flex-1 px-4"></button>' + "</footer>" + "</section>";
+  function activo(n) {
+    return S[n] && S[n].activo;
+  }
+  let html = C.modoDemo && S.avisoDemo ? VB.seguro(() => R.avisoDemo(S.avisoDemo), "la barra de demo") : "";
+  html += VB.seguro(R.menuSuperior, "el encabezado");
+  html += "<main>" + VB.secciones(C.orden, R, S) + "</main>";
+  html += VB.seguro(R.footer, "el pie de página");
+  if (activo("menu")) html += VB.seguro(carritoHTML, "el carrito");
+  document.getElementById("app").innerHTML = html;
+  const carrito = {};
+  const $ = s => document.querySelector(s);
+  const MODS = S.menu && S.menu.modificadores || {};
+  const CLAVE_LS = "vb-carrito:" + location.pathname;
+  const precioDe = it => PLATILLOS[it.id].precio + (it.extra || 0);
+  const total = () => Object.values(carrito).reduce((t, it) => t + precioDe(it) * it.q, 0);
+  const piezas = () => Object.values(carrito).reduce((a, it) => a + it.q, 0);
+  const cuantos = id => Object.values(carrito).filter(it => it.id === id).reduce((a, it) => a + it.q, 0);
+  const modsDe = id => (PLATILLOS[id].modificadores || []).filter(k => MODS[k]);
+  const opcion = o => typeof o === "string" ? {
+    texto: o,
+    precio: 0
+  } : {
+    texto: o.texto,
+    precio: Number(o.precio) || 0
+  };
+  const guardar = () => {
+    if (P.recordarCarrito === false) return;
+    try {
+      localStorage.setItem(CLAVE_LS, JSON.stringify({
+        t: Date.now(),
+        items: carrito
+      }));
+    } catch (e) {}
+  };
+  const cargar = () => {
+    if (P.recordarCarrito === false) return;
+    try {
+      const g = JSON.parse(localStorage.getItem(CLAVE_LS) || "null");
+      if (!g || Date.now() - g.t > 12 * 36e5) return;
+      Object.entries(g.items || {}).forEach(([k, it]) => {
+        if (it && PLATILLOS[it.id] && it.q > 0) carrito[k] = {
+          id: it.id,
+          q: Math.min(99, it.q | 0),
+          mods: it.mods || [],
+          extra: Number(it.extra) || 0
+        };
+      });
+    } catch (e) {}
+  };
+  const agregar = (id, mods, extra, q) => {
+    const k = id + "|" + (mods || []).join("|");
+    if (!carrito[k]) carrito[k] = {
+      id: id,
+      q: 0,
+      mods: mods || [],
+      extra: extra || 0
+    };
+    if (!cuantos(id)) VB.track("agregar_platillo", {
+      platillo: PLATILLOS[id].nombre
+    });
+    carrito[k].q = Math.min(99, carrito[k].q + (q || 1));
+  };
+  const quitar = k => {
+    if (!carrito[k]) return;
+    carrito[k].q -= 1;
+    if (carrito[k].q <= 0) delete carrito[k];
+  };
+  const stepper = (k, q, nombre) => '<div class="flex items-center gap-1 rounded-full bg-superficie p-0.5">' + '<button type="button" data-menos="' + e(k) + '" class="w-11 h-11 rounded-full bg-fondo grid place-items-center" aria-label="Quitar uno de ' + e(nombre) + '"><i data-lucide="minus" class="w-4 h-4"></i></button>' + '<span class="w-6 text-center font-extrabold tabular-nums">' + q + "</span>" + '<button type="button" data-mas-clave="' + e(k) + '" class="w-11 h-11 rounded-full bg-acento text-white grid place-items-center" aria-label="Agregar otro ' + e(nombre) + '"><i data-lucide="plus" class="w-5 h-5"></i></button>' + "</div>";
+  const control = id => {
+    const p = PLATILLOS[id];
+    if (modsDe(id).length) {
+      const n = cuantos(id);
+      return '<div class="flex flex-col items-center gap-1"><button type="button" data-elegir="' + id + '" class="w-11 h-11 rounded-full bg-acento text-white grid place-items-center active:scale-95 transition" aria-label="Agregar ' + e(p.nombre) + ', elige opciones"><i data-lucide="plus" class="w-5 h-5"></i></button>' + (n ? '<span class="text-xs font-bold text-acento whitespace-nowrap">' + n + " " + e(T.enTuPedido) + "</span>" : "") + "</div>";
+    }
+    const k = id + "|";
+    return carrito[k] ? stepper(k, carrito[k].q, p.nombre) : botonMas(p);
+  };
+  const filaCarrito = (k, it) => '<li class="py-3 flex items-center gap-3"><div class="flex-1 min-w-0"><p class="font-bold truncate">' + e(PLATILLOS[it.id].nombre) + "</p>" + (it.mods.length ? '<p class="text-sm text-textoSuave truncate">' + e(it.mods.join(", ")) + "</p>" : "") + '<p class="text-sm text-textoSuave">' + mxn(precioDe(it) * it.q) + "</p></div>" + stepper(k, it.q, PLATILLOS[it.id].nombre) + "</li>";
+  const pintar = () => {
+    const a = document.activeElement;
+    const attrs = [ "data-mas", "data-mas-clave", "data-menos", "data-elegir" ];
+    const foco = a && attrs.map(n => [ n, a.getAttribute && a.getAttribute(n) ]).find(([, v]) => v != null);
+    const enHoja = a && a.closest && !!a.closest("#hoja");
+    document.querySelectorAll("[data-control]").forEach(el => {
+      el.innerHTML = control(el.dataset.control);
+    });
+    const n = piezas();
+    const t = total();
+    document.querySelectorAll("[data-total]").forEach(el => {
+      el.textContent = mxn(t);
+    });
+    document.querySelectorAll("[data-cuenta]").forEach(el => {
+      el.textContent = n;
+      el.classList.toggle("hidden", !n);
+      el.classList.toggle("grid", !!n);
+    });
+    document.querySelectorAll("[data-cuenta-texto]").forEach(el => {
+      el.textContent = T.verPedido + " (" + n + (n === 1 ? " producto)" : " productos)");
+    });
+    const barra = $("#barra-carrito");
+    if (barra) {
+      barra.classList.toggle("hidden", !n);
+      barra.classList.toggle("flex", !!n);
+    }
+    document.body.classList.toggle("carrito-activo", !!n);
+    document.body.classList.toggle("vb-barra-activa", !!n && window.innerWidth < 1024);
+    const filas = Object.entries(carrito).map(([k, it]) => filaCarrito(k, it)).join("");
+    const lista = $("#lista-carrito");
+    if (lista) {
+      lista.innerHTML = filas;
+      $("#carrito-vacio").classList.toggle("hidden", !!n);
+      $("#datos-pedido").classList.toggle("hidden", !n);
+    }
+    const lateral = $("[data-lista-lateral]");
+    if (lateral) {
+      lateral.innerHTML = filas;
+      $("[data-vacio-lateral]").classList.toggle("hidden", !!n);
+    }
+    VB.icons();
+    guardar();
+    if (foco) {
+      const scope = enHoja ? $("#hoja") : document;
+      const cssv = v => String(v).replace(/["\\]/g, "\\$&");
+      let el = scope.querySelector("[" + foco[0] + '="' + cssv(foco[1]) + '"]');
+      if (!el && foco[0] !== "data-elegir") {
+        const id = String(foco[1]).split("|")[0];
+        el = scope.querySelector('[data-mas="' + cssv(id) + '"], [data-elegir="' + cssv(id) + '"]') || (enHoja ? $("[data-cerrar-carrito]") : null);
+      }
+      if (el) el.focus({
+        preventScroll: true
+      });
+    }
+  };
+  const rebote = () => document.querySelectorAll("[data-cuenta]").forEach(el => {
+    el.classList.remove("rebote");
+    void el.offsetWidth;
+    el.classList.add("rebote");
+  });
+  const hoja = $("#hoja"), velo = $("#velo"), hojaOp = $("#hoja-opciones");
+  const dlg = hoja ? VB.dialogo(hoja, {
+    excluir: [ velo ],
+    inertFondo: () => true,
+    alCerrar: () => {
+      hoja.dataset.open = "false";
+      velo.dataset.open = "false";
+      document.documentElement.style.overflow = "";
+    }
+  }) : null;
+  const dlgOp = hojaOp ? VB.dialogo(hojaOp, {
+    excluir: [ velo ],
+    inertFondo: () => true,
+    alCerrar: () => {
+      hojaOp.dataset.open = "false";
+      velo.dataset.open = "false";
+      document.documentElement.style.overflow = "";
+    }
+  }) : null;
+  const opcionesProgramar = () => {
+    const a = ahora(), p = VB.proximaApertura(H, a.dia, a.min);
+    if (!p) return [];
+    const dia = p.enDias === 0 ? "hoy" : p.enDias === 1 ? "mañana" : "el " + VB.DIAS[p.dia];
+    const out = [ {
+      valor: "",
+      texto: T.enCuantoAbran + " (" + dia + " " + VB.aLas(p.turno.txtAbre) + ")"
+    } ];
+    for (let m = p.turno.abre + 30; m <= p.turno.cierra - 30 && out.length < 11; m += 30) {
+      const h = VB.aHHMM(m);
+      out.push({
+        valor: dia + " " + VB.aLas(h),
+        texto: dia.charAt(0).toUpperCase() + dia.slice(1) + " " + VB.aLas(h)
+      });
+    }
+    return out;
+  };
+  const abrirCarrito = () => {
+    if (!hoja) return;
+    const st = estadoAbierto();
+    const aviso = $("#aviso-cerrado");
+    aviso.textContent = st.abierto ? "" : VB.fill(T.cerradoAviso, {
+      cuando: cuandoAbre(ahora()) || "pronto"
+    });
+    aviso.classList.toggle("hidden", st.abierto);
+    const prog = $("#bloque-programar");
+    const ops = !st.abierto && P.permitirProgramar ? opcionesProgramar() : [];
+    prog.classList.toggle("hidden", !ops.length);
+    prog.querySelector("select").innerHTML = ops.map(o => '<option value="' + e(o.valor) + '">' + e(o.texto) + "</option>").join("");
+    hoja.dataset.open = "true";
+    velo.dataset.open = "true";
+    document.documentElement.style.overflow = "hidden";
+    VB.track("carrito_abierto", {
+      productos: piezas()
+    });
+    dlg.abrir(hoja.querySelector("[data-cerrar-carrito]"));
+  };
+  const cerrarCarrito = () => {
+    if (dlg) dlg.cerrar();
+  };
+  let opId = null, opQ = 1, opOrigen = null;
+  const formOp = $("#form-opciones");
+  const leerOpciones = () => {
+    const mods = [], extra = [];
+    modsDe(opId).forEach(k => formOp.querySelectorAll('[name="m-' + k + '"]:checked').forEach(inp => {
+      const o = opcion(MODS[k].opciones[Number(inp.value)]);
+      mods.push(o.texto);
+      extra.push(o.precio);
+    }));
+    return {
+      mods: mods,
+      extra: extra.reduce((a, b) => a + b, 0)
+    };
+  };
+  const pintarOpciones = () => {
+    const r = leerOpciones();
+    $("#op-q").textContent = opQ;
+    $("#op-agregar").textContent = T.agregarAlPedido + " · " + mxn((PLATILLOS[opId].precio + r.extra) * opQ);
+  };
+  const abrirOpciones = (id, boton) => {
+    if (!hojaOp) return;
+    opId = id;
+    opQ = 1;
+    opOrigen = boton && boton.closest("[data-control]");
+    const p = PLATILLOS[id];
+    $("#titulo-opciones").textContent = p.nombre;
+    $("#precio-opciones").textContent = mxn(p.precio);
+    formOp.innerHTML = modsDe(id).map(k => {
+      const g = MODS[k], tipo = g.tipo === "varias" ? "checkbox" : "radio";
+      return '<fieldset><legend class="text-sm font-semibold text-textoSuave">' + e(g.titulo) + (tipo === "checkbox" ? " (opcional)" : "") + '</legend><div class="mt-2 grid gap-2">' + (g.opciones || []).map((o, i) => {
+        o = opcion(o);
+        return '<label class="cursor-pointer"><input type="' + tipo + '" name="m-' + e(k) + '" value="' + i + '" class="peer sr-only"' + (tipo === "radio" && i === 0 ? " checked" : "") + '><span class="flex items-center justify-between min-h-12 rounded-xl border border-textoSuave/40 px-4 font-semibold peer-checked:bg-texto peer-checked:text-white peer-checked:border-texto peer-focus-visible:ring-2 peer-focus-visible:ring-acento"><span>' + e(o.texto) + "</span>" + (o.precio ? "<span>+" + mxn(o.precio) + "</span>" : "") + "</span></label>";
+      }).join("") + "</div></fieldset>";
+    }).join("");
+    pintarOpciones();
+    hojaOp.dataset.open = "true";
+    velo.dataset.open = "true";
+    document.documentElement.style.overflow = "hidden";
+    dlgOp.abrir(formOp.querySelector("input") || $("#op-agregar"));
+  };
+  if (formOp) {
+    formOp.addEventListener("change", pintarOpciones);
+    $("#op-menos").addEventListener("click", () => {
+      opQ = Math.max(1, opQ - 1);
+      pintarOpciones();
+    });
+    $("#op-mas").addEventListener("click", () => {
+      opQ = Math.min(20, opQ + 1);
+      pintarOpciones();
+    });
+    formOp.addEventListener("submit", ev => {
+      ev.preventDefault();
+      const r = leerOpciones();
+      agregar(opId, r.mods, r.extra, opQ);
+      dlgOp.cerrar();
+      pintar();
+      rebote();
+      const b = opOrigen && opOrigen.querySelector("[data-elegir]");
+      if (b) b.focus({
+        preventScroll: true
+      });
+    });
+  }
+  document.addEventListener("click", ev => {
+    const t = ev.target.closest && ev.target;
+    if (!t) return;
+    const elegir = t.closest("[data-elegir]"), mas = t.closest("[data-mas]"), masK = t.closest("[data-mas-clave]"), menos = t.closest("[data-menos]");
+    if (elegir) {
+      abrirOpciones(elegir.dataset.elegir, elegir);
+      return;
+    }
+    if (mas) {
+      agregar(mas.dataset.mas, [], 0, 1);
+      pintar();
+      rebote();
+      return;
+    }
+    if (masK) {
+      const it = carrito[masK.dataset.masClave];
+      if (it) it.q = Math.min(99, it.q + 1);
+      pintar();
+      rebote();
+      return;
+    }
+    if (menos) {
+      quitar(menos.dataset.menos);
+      pintar();
+      return;
+    }
+    if (t.closest("[data-abrir-carrito]")) {
+      abrirCarrito();
+      return;
+    }
+    if (t.closest("[data-cerrar-opciones]")) {
+      if (dlgOp) dlgOp.cerrar();
+      return;
+    }
+    if (t.closest("[data-cerrar-carrito]")) {
+      cerrarCarrito();
+      return;
+    }
+    if (t === velo) {
+      if (hojaOp && hojaOp.dataset.open === "true") dlgOp.cerrar(); else cerrarCarrito();
+      return;
+    }
+  });
+  const buscador = $("#buscar-menu");
+  const botonesFiltro = [ ...document.querySelectorAll("[data-filtro]") ];
+  const filtrar = () => {
+    const q = buscador ? sinAcentos(buscador.value.trim()) : "";
+    const activos = botonesFiltro.filter(b => b.getAttribute("aria-pressed") === "true").map(b => b.dataset.filtro);
+    let visibles = 0;
+    document.querySelectorAll("[data-cat]").forEach(cat => {
+      let n = 0;
+      cat.querySelectorAll("li[data-buscar]").forEach(li => {
+        const ok = (!q || li.dataset.buscar.includes(q)) && activos.every(f => li.dataset.etiquetas.split(",").includes(f));
+        li.classList.toggle("hidden", !ok);
+        if (ok) n++;
+      });
+      cat.classList.toggle("hidden", !n);
+      visibles += n;
+      const tab = document.querySelector('[data-tab="' + cat.id + '"]');
+      if (tab) tab.classList.toggle("hidden", !n);
+    });
+    const vacio = $("#menu-vacio");
+    if (vacio) vacio.classList.toggle("hidden", visibles > 0);
+  };
+  if (buscador) buscador.addEventListener("input", () => {
+    filtrar();
+    VB.trackUnaVez("menu_buscado", {});
+  });
+  botonesFiltro.forEach(b => b.addEventListener("click", () => {
+    b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+    filtrar();
+    VB.track("menu_filtro", {
+      filtro: b.dataset.filtro
+    });
+  }));
+  document.addEventListener("click", ev => {
+    if (!ev.target.closest("[data-limpiar-filtros]")) return;
+    if (buscador) buscador.value = "";
+    botonesFiltro.forEach(b => b.setAttribute("aria-pressed", "false"));
+    filtrar();
+    if (buscador) buscador.focus();
+  });
+  const formPedido = $("#form-pedido");
+  if (formPedido) VB.seguro(() => {
+    formPedido.addEventListener("change", ev => {
+      if (ev.target.name === "entrega") $("#bloque-domicilio").classList.toggle("hidden", ev.target.value !== P.tiposEntrega[1]);
+    });
+    formPedido.addEventListener("submit", ev => {
+      ev.preventDefault();
+      const d = Object.fromEntries(new FormData(formPedido).entries());
+      const err = $("#error-pedido");
+      const fallo = (txt, campoNombre) => {
+        err.textContent = txt;
+        err.classList.remove("hidden");
+        VB.track("error_formulario", {
+          formulario: "pedido"
+        });
+        if (campoNombre) formPedido.querySelector("[name=" + campoNombre + "]").focus();
+      };
+      if (!piezas()) return fallo(T.errorVacio);
+      const domicilio = d.entrega === P.tiposEntrega[1];
+      if (domicilio && P.minimoDomicilio && total() < P.minimoDomicilio) return fallo(VB.fill(T.errorMinimo, {
+        minimo: mxn(P.minimoDomicilio),
+        falta: mxn(P.minimoDomicilio - total())
+      }));
+      if (domicilio && !(d.direccion || "").trim()) return fallo(T.errorDireccion, "direccion");
+      if (!(d.nombre || "").trim()) return fallo(T.errorNombre, "nombre");
+      err.classList.add("hidden");
+      const lineas = Object.values(carrito).map(it => "• " + it.q + "x " + PLATILLOS[it.id].nombre + (it.mods.length ? " — " + it.mods.join(", ") : "") + " (" + mxn(precioDe(it) * it.q) + ")");
+      const datos = [ T.total + ": " + mxn(total()), "Entrega: " + d.entrega ];
+      if (domicilio) datos.push("Dirección: " + d.direccion.trim());
+      datos.push("Nombre: " + d.nombre.trim());
+      if ((d.notas || "").trim()) datos.push("Notas: " + d.notas.trim());
+      if (!estadoAbierto().abierto) datos.push(d.programar ? T.para + ": " + d.programar : T.notaFueraHorario);
+      const texto = M.pedidoInicio + "\n" + lineas.join("\n") + "\n\n" + datos.join("\n");
+      VB.track("pedido_enviado", {
+        total: total(),
+        productos: piezas()
+      });
+      VB.openWA(NUM, texto, "pedido");
+    });
+  }, "el formulario del pedido");
+  const formReserva = $("#form-reserva");
+  if (formReserva) VB.seguro(() => {
+    const cfg = Object.assign({
+      maxPersonas: 20,
+      horas: [ "14:00", "20:00" ]
+    }, S.reservar);
+    const inFecha = formReserva.querySelector("[name=fecha]");
+    const caja = $("#horas-reserva");
+    const hoyIso = VB.iso(A0.fecha);
+    inFecha.min = hoyIso;
+    const horasPara = iso => {
+      if (!iso || iso < hoyIso) return [];
+      const [y, m, d] = iso.split("-").map(Number);
+      const dia = new Date(y, m - 1, d).getDay();
+      const a = ahora();
+      return (cfg.horas || []).filter(h => {
+        const min = VB.aMin(h);
+        const dentro = VB.turnosDe(H, dia).some(t => min >= t.abre && min <= t.cierra - 60) || H.length === 0;
+        return dentro && (iso !== hoyIso || min > a.min + 30);
+      });
+    };
+    let primero = hoyIso;
+    for (let i = 0; i < 14; i++) {
+      const iso = VB.iso(VB.sumarDias(A0.fecha, i));
+      if (horasPara(iso).length) {
+        primero = iso;
+        break;
+      }
+    }
+    inFecha.value = primero;
+    const pintarHoras = () => {
+      const lista = horasPara(inFecha.value);
+      caja.innerHTML = lista.length ? lista.map((h, i) => '<label class="cursor-pointer"><input type="radio" name="hora" value="' + e(h) + '" class="peer sr-only"' + (i === 0 ? " checked" : "") + '><span class="inline-flex items-center min-h-11 rounded-full border border-textoSuave/40 px-4 font-semibold peer-checked:bg-texto peer-checked:text-white peer-checked:border-texto peer-focus-visible:ring-2 peer-focus-visible:ring-acento transition">' + e(VB.hora12(h)) + "</span></label>").join("") : '<p class="text-sm text-textoSuave">' + e(T.sinHoras) + "</p>";
+    };
+    inFecha.addEventListener("change", pintarHoras);
+    pintarHoras();
+    let personas = 2;
+    formReserva.addEventListener("click", ev => {
+      const b = ev.target.closest("[data-personas]");
+      if (!b) return;
+      personas = Math.min(cfg.maxPersonas || 20, Math.max(1, personas + Number(b.dataset.personas)));
+      $("#personas").textContent = personas;
+    });
+    formReserva.addEventListener("submit", ev => {
+      ev.preventDefault();
+      const d = Object.fromEntries(new FormData(formReserva).entries());
+      const err = $("#error-reserva");
+      const fallo = (txt, el) => {
+        err.textContent = txt;
+        err.classList.remove("hidden");
+        VB.track("error_formulario", {
+          formulario: "reserva"
+        });
+        if (el) el.focus();
+      };
+      if (!(d.nombre || "").trim()) return fallo(T.errorReservaNombre, formReserva.querySelector("[name=nombre]"));
+      if (!d.fecha || d.fecha < hoyIso) return fallo(T.errorFecha, inFecha);
+      if (!d.hora || !horasPara(d.fecha).includes(d.hora)) return fallo(T.errorHora, caja.querySelector("input") || inFecha);
+      err.classList.add("hidden");
+      const [y, m, dd] = d.fecha.split("-").map(Number);
+      const fecha = VB.fechaLarga(new Date(y, m - 1, dd));
+      const texto = VB.fill(M.reservacion, {
+        personas: personas + (personas === 1 ? " persona" : " personas"),
+        fecha: fecha,
+        hora: VB.aLas(d.hora),
+        nombre: d.nombre.trim(),
+        nota: (d.nota || "").trim() ? "Nota: " + d.nota.trim() : ""
+      }).replace(/(\d+ personas?) personas\b/, "$1");
+      VB.track("reserva_enviada", {
+        personas: personas
+      });
+      VB.openWA(NUM, texto, "reservacion");
+    });
+  }, "las reservaciones");
+  const tabs = document.querySelectorAll("[data-tab]");
+  if (tabs.length && "IntersectionObserver" in window) {
+    const marcar = id => tabs.forEach(t => {
+      const on = t.dataset.tab === id;
+      if (on) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current");
+      t.classList.toggle("bg-texto", on);
+      t.classList.toggle("text-white", on);
+      t.classList.toggle("border-texto", on);
+      t.classList.toggle("text-textoSuave", !on);
+      t.classList.toggle("border-linea", !on);
+      if (on && t.parentElement) t.parentElement.scrollTo({
+        left: Math.max(0, t.offsetLeft - 20),
+        behavior: VB.suave
+      });
+    });
+    const obs = new IntersectionObserver(ents => ents.forEach(en => {
+      if (en.isIntersecting) marcar(en.target.id);
+    }), {
+      rootMargin: "-140px 0px -60% 0px"
+    });
+    document.querySelectorAll("[data-cat]").forEach(el => obs.observe(el));
+  }
+  setInterval(() => {
+    const st = estadoAbierto();
+    document.querySelectorAll("[data-estado-texto]").forEach(el => {
+      el.textContent = st.texto;
+    });
+  }, 6e4);
+  window.addEventListener("resize", () => document.body.classList.toggle("vb-barra-activa", !!piezas() && window.innerWidth < 1024));
+  cargar();
+  pintar();
+  VB.rastrearClicsWA();
+  document.body.classList.add("listo");
+  VB.jsonld({
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    name: N.nombre,
+    description: N.lema || "",
+    servesCuisine: N.cocina || "Mexicana",
+    url: location.href.split(/[?#]/)[0],
+    telephone: "+" + String(NUM || "").replace(/\D/g, ""),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: N.direccion,
+      addressLocality: "León",
+      addressRegion: "Guanajuato",
+      addressCountry: "MX"
+    },
+    acceptsReservations: !!activo("reservar"),
+    openingHoursSpecification: VB.horarioLD(H)
+  });
+  if (C.bot) {
+    C.bot.variables = Object.assign({
+      negocio: N.nombre,
+      direccion: N.direccion,
+      horarioHoy: horarioHoyTexto,
+      horarioHoyFrase: horarioHoyFrase,
+      promoHoy: promoHoy || "sin promo especial, pero todo está buenísimo",
+      mapsUrl: N.mapsUrl
+    }, C.bot.variables || {});
+    VB.Bot(C.bot, NUM);
+  }
+})();
