@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>Clínica Veterinaria Nogal | Veterinaria en León, Gto.</title>
+  <meta name="description" content="Consulta, vacunas, desparasitación y estética canina en León. Agenda por WhatsApp en días y horarios reales. Urgencias: llama o acude directo.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:title" content="Clínica Veterinaria Nogal | Agenda la cita de tu mascota">
+  <meta property="og:description" content="Consulta, vacunas y baño para tu mascota, sin filas. Calendario de vacunas y citas por WhatsApp.">
+  <meta property="og:url" content="https://abebm7-lab.github.io/voltbeam-demos/demos/veterinaria/">
+  <meta property="og:image" content="https://abebm7-lab.github.io/voltbeam-demos/assets/og-demo-veterinaria.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Clínica Veterinaria Nogal: agenda consulta, vacunas o baño para tu mascota (demo de VoltBeam)">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2747A6">
+  <meta name="robots" content="noindex">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232747A6'/%3E%3Cg fill='%23FFE08A'%3E%3Cellipse cx='32' cy='40' rx='11' ry='9'/%3E%3Cellipse cx='18' cy='28' rx='5' ry='6'/%3E%3Cellipse cx='27' cy='19' rx='5' ry='6'/%3E%3Cellipse cx='37' cy='19' rx='5' ry='6'/%3E%3Cellipse cx='46' cy='28' rx='5' ry='6'/%3E%3C/g%3E%3C/svg%3E">
+
+  <link rel="preload" href="./fuentes/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fuentes/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./estilos.css">
+
+  <style>
+    html { background: #FFFBF3; color: #1B2238; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    [id] { scroll-margin-top: 84px; }
+    :focus-visible { outline: 2px solid rgb(var(--c-acento)); outline-offset: 3px; border-radius: 8px; }
+
+    /* Colores por defecto (config.js los reemplaza al cargar) */
+    :root { --c-fondo: 255 251 243; --c-superficie: 255 255 255; --c-linea: 234 223 201; --c-acento: 39 71 166; --c-acentoSuave: 255 224 138; --c-texto: 27 34 56; --c-textoSuave: 90 97 120; }
+    /* Esqueleto que se ve mientras carga la página */
+    .esq-barra { height: 64px; display: flex; align-items: center; padding: 0 20px; font: 700 18px/1 system-ui, sans-serif; border-bottom: 1px solid rgb(var(--c-linea)); }
+    .esq-cuerpo { max-width: 72rem; margin: 0 auto; padding: 48px 20px; }
+    .esq-l { height: 18px; margin-top: 14px; border-radius: 10px; background: rgb(var(--c-texto) / .08); animation: esq 1.4s ease-in-out infinite; }
+    @keyframes esq { 50% { opacity: .45; } }
+    @media (prefers-reduced-motion: reduce) { .esq-l { animation: none; } }
+    .respaldo { max-width: 40rem; margin: 0 auto; padding: 48px 20px; font: 17px/1.55 system-ui, sans-serif; }
+    .respaldo a.wa { display: inline-block; margin-top: 16px; padding: 14px 22px; border-radius: 999px; background: #25D366; color: #06331a; font-weight: 700; text-decoration: none; }
+    .respaldo h1 { font-size: 30px; font-weight: 800; line-height: 1.15; }
+    .respaldo p { margin-top: 10px; }
+    .respaldo ul { list-style: disc; padding-left: 22px; margin-top: 12px; }
+  </style>
+  <script>
+    /* Respaldo: si config.js o app.js tienen un error, la página no se queda en blanco:
+       se muestra el bloque "respaldo" con el WhatsApp. Si abres la página en tu
+       computadora (localhost) o con ?revisar al final del link, verás qué falló. */
+    window.__vbErr = [];
+    addEventListener("error", function (e) { if (e.message && e.message !== "Script error.") __vbErr.push((e.filename || "").split("/").pop() + (e.lineno ? ", línea " + e.lineno : "") + ": " + e.message); });
+    addEventListener("DOMContentLoaded", function () {
+      if (!document.body.classList.contains("listo")) {
+        var r = document.getElementById("respaldo"), s = document.getElementById("esqueleto");
+        if (s) s.remove(); if (r) r.hidden = false;
+      }
+      var revisar = location.protocol === "file:" || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) || /[?&]revisar/.test(location.search);
+      if (revisar && __vbErr.length) {
+        var d = document.createElement("div"); d.setAttribute("role", "alert");
+        d.style.cssText = "position:fixed;left:12px;right:12px;top:12px;z-index:9999;background:#7F1D1D;color:#fff;padding:14px 16px;border-radius:12px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4)";
+        d.innerHTML = "<b>Hay algo que revisar</b> (este aviso solo lo ves tú):";
+        __vbErr.forEach(function (m) { var p = document.createElement("div"); p.textContent = "• " + m; d.appendChild(p); });
+        document.body.appendChild(d);
+      }
+    });
+  </script>
+</head>
+<body class="bg-fondo text-texto font-sans antialiased">
+  <noscript>
+    <div class="respaldo">
+      <h1>Clínica Veterinaria Nogal</h1>
+      <p>Veterinaria en León, Gto. Citas por WhatsApp para perros, gatos y más. Si es una emergencia, llama o acude directo.</p>
+      <ul><li>Consulta general</li><li>Vacunación y desparasitación</li><li>Valoración para esterilización</li><li>Estética canina: baño, corte y uñas</li></ul>
+      <p>Lunes a viernes de 9 a.m. a 8 p.m. · Sábado de 9 a.m. a 5 p.m. · Domingo de 10 a.m. a 2 p.m.</p>
+      <p>Col. Jardines del Moral, León, Gto.</p>
+      <a class="wa" href="https://wa.me/524761900495?text=Hola%2C%20quiero%20agendar%20una%20cita%20para%20mi%20mascota.">Escribir por WhatsApp al 476 190 0495</a>
+    </div>
+  </noscript>
+
+  <div id="app">
+    <div id="esqueleto" aria-hidden="true">
+      <div class="esq-barra">Clínica Veterinaria Nogal</div>
+      <div class="esq-cuerpo"><div class="esq-l" style="width:40%"></div><div class="esq-l" style="width:85%;height:44px;margin-top:22px"></div><div class="esq-l" style="width:65%;height:44px"></div><div class="esq-l" style="width:75%;margin-top:24px"></div><div class="esq-l" style="width:220px;height:56px;margin-top:32px;border-radius:999px"></div></div>
+    </div>
+  </div>
+
+  <div id="respaldo" class="respaldo" hidden>
+      <h1>Clínica Veterinaria Nogal</h1>
+      <p>Veterinaria en León, Gto. Citas por WhatsApp para perros, gatos y más. Si es una emergencia, llama o acude directo.</p>
+      <ul><li>Consulta general</li><li>Vacunación y desparasitación</li><li>Valoración para esterilización</li><li>Estética canina: baño, corte y uñas</li></ul>
+      <p>Lunes a viernes de 9 a.m. a 8 p.m. · Sábado de 9 a.m. a 5 p.m. · Domingo de 10 a.m. a 2 p.m.</p>
+      <p>Col. Jardines del Moral, León, Gto.</p>
+      <a class="wa" href="https://wa.me/524761900495?text=Hola%2C%20quiero%20agendar%20una%20cita%20para%20mi%20mascota.">Escribir por WhatsApp al 476 190 0495</a>
+  </div>
+
+  <script defer src="./iconos.js"></script>
+  <script defer src="./config.js"></script>
+  <script defer src="./bot.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>

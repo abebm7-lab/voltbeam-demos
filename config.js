@@ -212,6 +212,29 @@ window.SITE_CONFIG = {
           texto: "Listo ✅ Te aparto el sábado en la tarde con Toño y te confirmo la hora exacta por aquí.",
           hora: "8:13 a.m."
         } ]
+      }, {
+        pestana: "Veterinaria",
+        nombreNegocio: "Vet Nogal",
+        icono: "paw-print",
+        color: "#2747A6",
+        url: "./demos/veterinaria/",
+        mensajes: [ {
+          de: "cliente",
+          texto: "Hola, ¿cuánto cuesta bañar a mi perrita? Es mediana",
+          hora: "9:47 p.m."
+        }, {
+          de: "bot",
+          texto: "¡Hola! 🐾 El baño para tamaño mediano es de $300 e incluye secado, perfume y moño. ¿Qué día la traes?",
+          hora: "9:47 p.m."
+        }, {
+          de: "cliente",
+          texto: "El sábado en la mañana",
+          hora: "9:48 p.m."
+        }, {
+          de: "bot",
+          texto: "Listo ✅ La aparto el sábado en la mañana y te confirmo la hora exacta por aquí.",
+          hora: "9:48 p.m."
+        } ]
       } ],
       pieDemos: "Conversaciones de ejemplo de nuestras demos.",
       abrirDemoTexto: "Abrir esta demo"
@@ -257,7 +280,7 @@ window.SITE_CONFIG = {
     demos: {
       activo: true,
       titulo: "Pruébalo antes de decidir",
-      subtitulo: "Cinco giros, cinco estilos distintos. Ábrelas en tu celular: cada una trae sus propias herramientas y su asistente.",
+      subtitulo: "Seis giros, seis estilos distintos. Ábrelas en tu celular: cada una trae sus propias herramientas y su asistente.",
       botonBot: "Probar el asistente de VoltBeam",
       lista: [ {
         activo: true,
@@ -303,6 +326,15 @@ window.SITE_CONFIG = {
         descripcion: "Agenda con estilista, días y horarios reales, paquetes y tarjeta de lealtad.",
         url: "./demos/estetica/",
         icono: "scissors",
+        etiqueta: "Disponible"
+      }, {
+        activo: true,
+        nombre: "Veterinaria",
+        captura: "./assets/demo-veterinaria.webp",
+        color: "#2747A6",
+        descripcion: "Agenda por tipo de mascota, aviso de urgencias honesto y calendario de vacunas con recordatorio.",
+        url: "./demos/veterinaria/",
+        icono: "paw-print",
         etiqueta: "Disponible"
       } ]
     },
@@ -586,6 +618,9 @@ window.SITE_CONFIG = {
         }, {
           texto: "Demo estética",
           url: "./demos/estetica/"
+        }, {
+          texto: "Demo veterinaria",
+          url: "./demos/veterinaria/"
         }, {
           texto: "Mejor sí quiero mi demo",
           ir: "nombre",
