@@ -166,6 +166,52 @@ window.SITE_CONFIG = {
           texto: "Listo ✅ Te esperamos a las 9:00 a.m. Antes de cambiar nada te mandamos fotos de la pieza.",
           hora: "7:06 a.m."
         } ]
+      }, {
+        pestana: "Zapatería",
+        nombreNegocio: "Calzado Arroyo",
+        icono: "footprints",
+        color: "#7A3416",
+        url: "./demos/calzado/",
+        mensajes: [ {
+          de: "cliente",
+          texto: "¿Tienen el botín Alameda en miel? Es para mi tienda, quiero 12 pares",
+          hora: "10:37 p.m."
+        }, {
+          de: "bot",
+          texto: "¡Sí lo manejamos! Con 12 pares surtidos ya te toca mayoreo: $790 el par, $9,480 en total. ¿Recoges en León o te lo enviamos?",
+          hora: "10:37 p.m."
+        }, {
+          de: "cliente",
+          texto: "Envío a Querétaro",
+          hora: "10:38 p.m."
+        }, {
+          de: "bot",
+          texto: "Va ✅ Te confirmo existencias por talla y el costo del envío antes de pagar.",
+          hora: "10:38 p.m."
+        } ]
+      }, {
+        pestana: "Estética",
+        nombreNegocio: "Estudio Olmo",
+        icono: "scissors",
+        color: "#5E2A3F",
+        url: "./demos/estetica/",
+        mensajes: [ {
+          de: "cliente",
+          texto: "¿Tienen lugar con Toño el sábado para corte y barba?",
+          hora: "8:12 a.m."
+        }, {
+          de: "bot",
+          texto: "¡Hola! Toño tiene lugar el sábado en la mañana o en la tarde. Corte y barba van en el paquete Caballero completo: $300. ¿Cuál te acomoda?",
+          hora: "8:12 a.m."
+        }, {
+          de: "cliente",
+          texto: "En la tarde",
+          hora: "8:13 a.m."
+        }, {
+          de: "bot",
+          texto: "Listo ✅ Te aparto el sábado en la tarde con Toño y te confirmo la hora exacta por aquí.",
+          hora: "8:13 a.m."
+        } ]
       } ],
       pieDemos: "Conversaciones de ejemplo de nuestras demos.",
       abrirDemoTexto: "Abrir esta demo"
@@ -211,7 +257,7 @@ window.SITE_CONFIG = {
     demos: {
       activo: true,
       titulo: "Pruébalo antes de decidir",
-      subtitulo: "Tres giros, tres estilos distintos. Ábrelas en tu celular: cada una trae sus propias herramientas y su asistente.",
+      subtitulo: "Cinco giros, cinco estilos distintos. Ábrelas en tu celular: cada una trae sus propias herramientas y su asistente.",
       botonBot: "Probar el asistente de VoltBeam",
       lista: [ {
         activo: true,
@@ -239,6 +285,24 @@ window.SITE_CONFIG = {
         descripcion: "Cotizador en línea, diagnóstico por síntoma y seguimiento de la reparación.",
         url: "./demos/taller-mecanico/",
         icono: "wrench",
+        etiqueta: "Disponible"
+      }, {
+        activo: true,
+        nombre: "Zapatería y calzado",
+        captura: "./assets/demo-calzado.webp",
+        color: "#7A3416",
+        descripcion: "Catálogo con talla y color, precio de mayoreo automático y pedido desglosado a WhatsApp.",
+        url: "./demos/calzado/",
+        icono: "footprints",
+        etiqueta: "Disponible"
+      }, {
+        activo: true,
+        nombre: "Estética y barbería",
+        captura: "./assets/demo-estetica.webp",
+        color: "#5E2A3F",
+        descripcion: "Agenda con estilista, días y horarios reales, paquetes y tarjeta de lealtad.",
+        url: "./demos/estetica/",
+        icono: "scissors",
         etiqueta: "Disponible"
       } ]
     },
@@ -381,7 +445,7 @@ window.SITE_CONFIG = {
       activo: true,
       titulo: "Cuéntanos de tu negocio",
       subtitulo: "Llena esto en 30 segundos y te abrimos WhatsApp con tu mensaje listo.",
-      giros: [ "Clínica o consultorio", "Taller", "Restaurante o comida", "Tienda o comercio", "Servicios profesionales", "Otro" ],
+      giros: [ "Clínica o consultorio", "Taller", "Restaurante o comida", "Zapatería o calzado", "Estética o barbería", "Tienda o comercio", "Servicios profesionales", "Otro" ],
       necesidades: [ "Página web", "Asistente de WhatsApp", "Las dos", "Todavía no sé" ],
       boton: "Abrir WhatsApp con mi mensaje",
       mensaje: "Hola VoltBeam, soy {nombre} de {negocio} ({giro}). Me interesa: {necesidad}. {comentario}"
@@ -422,6 +486,14 @@ window.SITE_CONFIG = {
           guardar: "giro"
         }, {
           texto: "Restaurante o comida",
+          ir: "dolor",
+          guardar: "giro"
+        }, {
+          texto: "Zapatería o calzado",
+          ir: "dolor",
+          guardar: "giro"
+        }, {
+          texto: "Estética o barbería",
           ir: "dolor",
           guardar: "giro"
         }, {
@@ -508,6 +580,12 @@ window.SITE_CONFIG = {
         }, {
           texto: "Demo taller",
           url: "./demos/taller-mecanico/"
+        }, {
+          texto: "Demo zapatería",
+          url: "./demos/calzado/"
+        }, {
+          texto: "Demo estética",
+          url: "./demos/estetica/"
         }, {
           texto: "Mejor sí quiero mi demo",
           ir: "nombre",

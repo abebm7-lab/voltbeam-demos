@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>Calzado Arroyo | Fábrica y tienda de calzado en León</title>
+  <meta name="description" content="Calzado de dama, caballero, escolar e industrial. Menudeo y mayoreo con pedido por WhatsApp y envíos a todo México. León, Gto.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:title" content="Calzado Arroyo | Calzado de León, directo del taller">
+  <meta property="og:description" content="Catálogo con tallas y colores, precio de mayoreo automático y pedido por WhatsApp.">
+  <meta property="og:url" content="https://abebm7-lab.github.io/voltbeam-demos/demos/calzado/">
+  <meta property="og:image" content="https://abebm7-lab.github.io/voltbeam-demos/assets/og-demo-calzado.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Calzado Arroyo: catálogo de calzado con precio de mayoreo (demo de VoltBeam)">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#7A3416">
+  <meta name="robots" content="noindex">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237A3416'/%3E%3Ctext x='32' y='45' font-family='Georgia' font-weight='700' font-size='34' text-anchor='middle' fill='%23F7F2EA'%3EA%3C/text%3E%3C/svg%3E">
+
+  <link rel="preload" href="./fuentes/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fuentes/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./estilos.css">
+
+  <style>
+    html { background: #F7F2EA; color: #231A15; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    [id] { scroll-margin-top: 128px; }
+    #inicio, #mayoreo, #envios, #ubicacion, #categorias { scroll-margin-top: 72px; }
+    :focus-visible { outline: 2px solid rgb(var(--c-acento)); outline-offset: 3px; border-radius: 10px; }
+    .sin-barra { scrollbar-width: none; } .sin-barra::-webkit-scrollbar { display: none; }
+    .hoja { transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+    .hoja[data-open="false"] { transform: translateY(100%); opacity: 0; pointer-events: none; visibility: hidden; }
+    .velo { transition: opacity .2s; }
+    .velo[data-open="false"] { opacity: 0; pointer-events: none; visibility: hidden; }
+    .rebote { animation: rebote .35s ease-out; }
+    @keyframes rebote { 40% { transform: scale(1.35); } }
+    @media (prefers-reduced-motion: reduce) { .hoja, .velo { transition: none; } .rebote { animation: none; } }
+
+    /* Colores por defecto (config.js los reemplaza al cargar) */
+    :root { --c-fondo: 247 242 234; --c-superficie: 238 229 216; --c-linea: 217 203 184; --c-acento: 122 52 22; --c-acentoSuave: 217 180 138; --c-mayoreo: 46 91 78; --c-texto: 35 26 21; --c-textoSuave: 102 87 75; }
+    /* Esqueleto que se ve mientras carga la página */
+    .esq-barra { height: 64px; display: flex; align-items: center; padding: 0 20px; font: 700 18px/1 system-ui, sans-serif; border-bottom: 1px solid rgb(var(--c-linea)); }
+    .esq-cuerpo { max-width: 72rem; margin: 0 auto; padding: 48px 20px; }
+    .esq-l { height: 18px; margin-top: 14px; border-radius: 10px; background: rgb(var(--c-texto) / .08); animation: esq 1.4s ease-in-out infinite; }
+    @keyframes esq { 50% { opacity: .45; } }
+    @media (prefers-reduced-motion: reduce) { .esq-l { animation: none; } }
+    .respaldo { max-width: 40rem; margin: 0 auto; padding: 48px 20px; font: 17px/1.55 system-ui, sans-serif; }
+    .respaldo a.wa { display: inline-block; margin-top: 16px; padding: 14px 22px; border-radius: 999px; background: #25D366; color: #06331a; font-weight: 700; text-decoration: none; }
+    .respaldo h1 { font-size: 30px; font-weight: 800; line-height: 1.15; }
+    .respaldo p { margin-top: 10px; }
+    .respaldo ul { list-style: disc; padding-left: 22px; margin-top: 12px; }
+  </style>
+  <script>
+    /* Respaldo: si config.js o app.js tienen un error, la página no se queda en blanco:
+       se muestra el bloque "respaldo" con el WhatsApp. Si abres la página en tu
+       computadora (localhost) o con ?revisar al final del link, verás qué falló. */
+    window.__vbErr = [];
+    addEventListener("error", function (e) { if (e.message && e.message !== "Script error.") __vbErr.push((e.filename || "").split("/").pop() + (e.lineno ? ", línea " + e.lineno : "") + ": " + e.message); });
+    addEventListener("DOMContentLoaded", function () {
+      if (!document.body.classList.contains("listo")) {
+        var r = document.getElementById("respaldo"), s = document.getElementById("esqueleto");
+        if (s) s.remove(); if (r) r.hidden = false;
+      }
+      var revisar = location.protocol === "file:" || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) || /[?&]revisar/.test(location.search);
+      if (revisar && __vbErr.length) {
+        var d = document.createElement("div"); d.setAttribute("role", "alert");
+        d.style.cssText = "position:fixed;left:12px;right:12px;top:12px;z-index:9999;background:#7F1D1D;color:#fff;padding:14px 16px;border-radius:12px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4)";
+        d.innerHTML = "<b>Hay algo que revisar</b> (este aviso solo lo ves tú):";
+        __vbErr.forEach(function (m) { var p = document.createElement("div"); p.textContent = "• " + m; d.appendChild(p); });
+        document.body.appendChild(d);
+      }
+    });
+  </script>
+</head>
+<body class="bg-fondo text-texto font-sans antialiased">
+  <noscript>
+    <div class="respaldo">
+      <h1>Calzado Arroyo</h1>
+      <p>Fábrica y tienda de calzado en León. Menudeo y mayoreo, pedidos por WhatsApp y envíos a todo México.</p>
+      <ul><li>Dama: zapatillas, botines y flats</li><li>Caballero: choclos, mocasines y tenis</li><li>Escolar</li><li>Industrial y botas de trabajo</li></ul>
+      <p>Lunes a viernes de 10 a.m. a 7 p.m. · Sábado de 10 a.m. a 5 p.m. · Domingo de 11 a.m. a 3 p.m.</p>
+      <p>Zona Piel, León, Gto.</p>
+      <a class="wa" href="https://wa.me/524761900495?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20Calzado%20Arroyo.">Escribir por WhatsApp al 476 190 0495</a>
+    </div>
+  </noscript>
+
+  <div id="app">
+    <div id="esqueleto" aria-hidden="true">
+      <div class="esq-barra">Calzado Arroyo</div>
+      <div class="esq-cuerpo"><div class="esq-l" style="width:40%"></div><div class="esq-l" style="width:85%;height:44px;margin-top:22px"></div><div class="esq-l" style="width:65%;height:44px"></div><div class="esq-l" style="width:75%;margin-top:24px"></div><div class="esq-l" style="width:220px;height:56px;margin-top:32px;border-radius:999px"></div></div>
+    </div>
+  </div>
+
+  <div id="respaldo" class="respaldo" hidden>
+      <h1>Calzado Arroyo</h1>
+      <p>Fábrica y tienda de calzado en León. Menudeo y mayoreo, pedidos por WhatsApp y envíos a todo México.</p>
+      <ul><li>Dama: zapatillas, botines y flats</li><li>Caballero: choclos, mocasines y tenis</li><li>Escolar</li><li>Industrial y botas de trabajo</li></ul>
+      <p>Lunes a viernes de 10 a.m. a 7 p.m. · Sábado de 10 a.m. a 5 p.m. · Domingo de 11 a.m. a 3 p.m.</p>
+      <p>Zona Piel, León, Gto.</p>
+      <a class="wa" href="https://wa.me/524761900495?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20Calzado%20Arroyo.">Escribir por WhatsApp al 476 190 0495</a>
+  </div>
+
+  <script defer src="./iconos.js"></script>
+  <script defer src="./config.js"></script>
+  <script defer src="./bot.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>

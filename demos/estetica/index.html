@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>Estudio Olmo | Estética y barbería en León, Gto.</title>
+  <meta name="description" content="Corte, color, barba, uñas y paquetes en León. Elige servicio, estilista, día y horario, y agenda por WhatsApp.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:title" content="Estudio Olmo | Tu lugar, tu estilista, tu hora">
+  <meta property="og:description" content="Estética y barbería en León. Agenda con quien tú quieras, en días y horarios reales, por WhatsApp.">
+  <meta property="og:url" content="https://abebm7-lab.github.io/voltbeam-demos/demos/estetica/">
+  <meta property="og:image" content="https://abebm7-lab.github.io/voltbeam-demos/assets/og-demo-estetica.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Estudio Olmo: agenda corte, color o barba con tu estilista (demo de VoltBeam)">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#5E2A3F">
+  <meta name="robots" content="noindex">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 64V28a24 24 0 0 1 48 0v36z' fill='%235E2A3F'/%3E%3Ctext x='32' y='50' font-family='Georgia' font-size='22' text-anchor='middle' fill='%23F2E3DA'%3EEO%3C/text%3E%3C/svg%3E">
+
+  <link rel="preload" href="./fuentes/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fuentes/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./estilos.css">
+
+  <style>
+    html { background: #FAF6F2; color: #241A1E; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    [id] { scroll-margin-top: 84px; }
+    :focus-visible { outline: 2px solid rgb(var(--c-acento)); outline-offset: 3px; border-radius: 8px; }
+
+    /* Colores por defecto (config.js los reemplaza al cargar) */
+    :root { --c-fondo: 250 246 242; --c-superficie: 255 255 255; --c-linea: 230 218 209; --c-acento: 94 42 63; --c-acentoSuave: 242 227 218; --c-texto: 36 26 30; --c-textoSuave: 107 90 96; }
+    /* Esqueleto que se ve mientras carga la página */
+    .esq-barra { height: 64px; display: flex; align-items: center; padding: 0 20px; font: 700 18px/1 system-ui, sans-serif; border-bottom: 1px solid rgb(var(--c-linea)); }
+    .esq-cuerpo { max-width: 72rem; margin: 0 auto; padding: 48px 20px; }
+    .esq-l { height: 18px; margin-top: 14px; border-radius: 10px; background: rgb(var(--c-texto) / .08); animation: esq 1.4s ease-in-out infinite; }
+    @keyframes esq { 50% { opacity: .45; } }
+    @media (prefers-reduced-motion: reduce) { .esq-l { animation: none; } }
+    .respaldo { max-width: 40rem; margin: 0 auto; padding: 48px 20px; font: 17px/1.55 system-ui, sans-serif; }
+    .respaldo a.wa { display: inline-block; margin-top: 16px; padding: 14px 22px; border-radius: 999px; background: #25D366; color: #06331a; font-weight: 700; text-decoration: none; }
+    .respaldo h1 { font-size: 30px; font-weight: 800; line-height: 1.15; }
+    .respaldo p { margin-top: 10px; }
+    .respaldo ul { list-style: disc; padding-left: 22px; margin-top: 12px; }
+  </style>
+  <script>
+    /* Respaldo: si config.js o app.js tienen un error, la página no se queda en blanco:
+       se muestra el bloque "respaldo" con el WhatsApp. Si abres la página en tu
+       computadora (localhost) o con ?revisar al final del link, verás qué falló. */
+    window.__vbErr = [];
+    addEventListener("error", function (e) { if (e.message && e.message !== "Script error.") __vbErr.push((e.filename || "").split("/").pop() + (e.lineno ? ", línea " + e.lineno : "") + ": " + e.message); });
+    addEventListener("DOMContentLoaded", function () {
+      if (!document.body.classList.contains("listo")) {
+        var r = document.getElementById("respaldo"), s = document.getElementById("esqueleto");
+        if (s) s.remove(); if (r) r.hidden = false;
+      }
+      var revisar = location.protocol === "file:" || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) || /[?&]revisar/.test(location.search);
+      if (revisar && __vbErr.length) {
+        var d = document.createElement("div"); d.setAttribute("role", "alert");
+        d.style.cssText = "position:fixed;left:12px;right:12px;top:12px;z-index:9999;background:#7F1D1D;color:#fff;padding:14px 16px;border-radius:12px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4)";
+        d.innerHTML = "<b>Hay algo que revisar</b> (este aviso solo lo ves tú):";
+        __vbErr.forEach(function (m) { var p = document.createElement("div"); p.textContent = "• " + m; d.appendChild(p); });
+        document.body.appendChild(d);
+      }
+    });
+  </script>
+</head>
+<body class="bg-fondo text-texto font-sans antialiased">
+  <noscript>
+    <div class="respaldo">
+      <h1>Estudio Olmo</h1>
+      <p>Estética y barbería en León, Gto. Citas por WhatsApp con la estilista o el barbero que elijas.</p>
+      <ul><li>Corte de dama y de caballero</li><li>Color, mechas y balayage</li><li>Barba con toalla caliente</li><li>Manicure, pedicure y cejas</li><li>Paquetes de novia y caballero</li></ul>
+      <p>Martes a viernes de 10 a.m. a 8 p.m. (viernes hasta las 9) · Sábado de 9 a.m. a 7 p.m. · Domingo de 10 a.m. a 3 p.m. · Lunes cerrado</p>
+      <p>Col. Jardines del Moral, León, Gto.</p>
+      <a class="wa" href="https://wa.me/524761900495?text=Hola%2C%20quiero%20agendar%20una%20cita.">Escribir por WhatsApp al 476 190 0495</a>
+    </div>
+  </noscript>
+
+  <div id="app">
+    <div id="esqueleto" aria-hidden="true">
+      <div class="esq-barra">Estudio Olmo</div>
+      <div class="esq-cuerpo"><div class="esq-l" style="width:40%"></div><div class="esq-l" style="width:85%;height:44px;margin-top:22px"></div><div class="esq-l" style="width:65%;height:44px"></div><div class="esq-l" style="width:75%;margin-top:24px"></div><div class="esq-l" style="width:220px;height:56px;margin-top:32px;border-radius:999px"></div></div>
+    </div>
+  </div>
+
+  <div id="respaldo" class="respaldo" hidden>
+      <h1>Estudio Olmo</h1>
+      <p>Estética y barbería en León, Gto. Citas por WhatsApp con la estilista o el barbero que elijas.</p>
+      <ul><li>Corte de dama y de caballero</li><li>Color, mechas y balayage</li><li>Barba con toalla caliente</li><li>Manicure, pedicure y cejas</li><li>Paquetes de novia y caballero</li></ul>
+      <p>Martes a viernes de 10 a.m. a 8 p.m. (viernes hasta las 9) · Sábado de 9 a.m. a 7 p.m. · Domingo de 10 a.m. a 3 p.m. · Lunes cerrado</p>
+      <p>Col. Jardines del Moral, León, Gto.</p>
+      <a class="wa" href="https://wa.me/524761900495?text=Hola%2C%20quiero%20agendar%20una%20cita.">Escribir por WhatsApp al 476 190 0495</a>
+  </div>
+
+  <script defer src="./iconos.js"></script>
+  <script defer src="./config.js"></script>
+  <script defer src="./bot.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>
