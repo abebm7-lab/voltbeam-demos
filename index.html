@@ -33,6 +33,12 @@
     :focus-visible { outline: 2px solid rgb(var(--c-acento)); outline-offset: 3px; border-radius: 6px; }
     input[type=range] { accent-color: rgb(var(--c-acento)); }
     .triangulo { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .sin-barra { scrollbar-width: none; } .sin-barra::-webkit-scrollbar { display: none; }
+    /* Las secciones de abajo no se dibujan hasta acercarse: la primera pantalla aparece antes */
+    main > section:not(:first-child) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+    /* Portafolio: la captura larga se desplaza sola dentro del marco (solo con movimiento completo) */
+    @keyframes desliza { 0%, 12% { transform: translateY(0); } 88%, 100% { transform: translateY(var(--recorrido, 0px)); } }
+    html[data-mov="completo"] img.mv-corre { animation: desliza 18s ease-in-out infinite alternate; }
 
     /* Colores por defecto (config.js los reemplaza al cargar) */
     :root { --c-fondo: 0 0 0; --c-superficie: 17 17 19; --c-linea: 42 42 47; --c-acento: 215 144 36; --c-acentoSuave: 242 182 83; --c-texto: 245 244 240; --c-textoSuave: 163 163 171; }
@@ -96,9 +102,9 @@
       <a class="wa" href="https://wa.me/524761900495?text=Hola%20VoltBeam%2C%20vi%20su%20p%C3%A1gina%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n%20para%20mi%20negocio.">Escribir por WhatsApp al 476 190 0495</a>
   </div>
 
-  <script defer src="./iconos.js"></script>
   <script defer src="./config.js"></script>
   <script defer src="./bot.js"></script>
+  <script defer src="./movimiento.js"></script>
   <script defer src="./app.js"></script>
-</body>
+  </body>
 </html>

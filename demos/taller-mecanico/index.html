@@ -31,6 +31,17 @@
     :focus-visible { outline: 3px solid rgb(var(--c-acento)); outline-offset: 2px; }
     /* Franja de precaución */
     .franja { background: repeating-linear-gradient(-45deg, rgb(var(--c-acento)) 0 14px, rgb(var(--c-texto)) 14px 28px); }
+    /* Movimiento del taller: mecánico y preciso (ver movimiento.js) */
+    /* Las secciones de abajo no se dibujan hasta acercarse: la primera pantalla aparece antes */
+    main > section:not(:first-child):not(#cotizador) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+    :root { --mv-ease: cubic-bezier(.2,.9,.2,1); --mv-dur: .5s; }
+    html[data-mov="completo"] #auto-zonas .carro { animation: auto-entra 1.15s cubic-bezier(.2,.9,.2,1) both; }
+    html[data-mov="completo"] #auto-zonas .rueda { animation: rueda 1.15s cubic-bezier(.2,.9,.2,1) both; }
+    html[data-mov="completo"] #auto-zonas .zona { animation: zona-in .35s cubic-bezier(.2,.9,.2,1) both; animation-delay: calc(1.05s + var(--i) * 90ms); }
+    html[data-mov="suave"] #auto-zonas .zona { animation: zona-in .3s ease-out both; }
+    @keyframes auto-entra { from { transform: translateX(-62%); } to { transform: none; } }
+    @keyframes rueda { from { transform: rotate(-540deg); } to { transform: none; } }
+    @keyframes zona-in { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
     input[type=number]::-webkit-inner-spin-button { opacity: .4; }
     /* Al imprimir la cotización solo sale la hoja de cotización */
     @media print {
@@ -104,9 +115,9 @@
       <a class="wa" href="https://wa.me/524761900495?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20servicio%20para%20mi%20auto.">Escribir por WhatsApp al 476 190 0495</a>
   </div>
 
-  <script defer src="./iconos.js"></script>
   <script defer src="./config.js"></script>
   <script defer src="./bot.js"></script>
+  <script defer src="./movimiento.js"></script>
   <script defer src="./app.js"></script>
-</body>
+  </body>
 </html>

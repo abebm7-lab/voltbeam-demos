@@ -139,6 +139,7 @@
     return svg;
   };
   let cargandoLucide = false;
+  let iconosEstado = "";
   VB.icons = () => {
     let faltan = 0;
     document.querySelectorAll("i[data-lucide]").forEach(i => {
@@ -146,6 +147,31 @@
       if (s) i.replaceWith(s); else faltan++;
     });
     if (!faltan) return;
+    if (!window.VB_ICONOS && iconosEstado !== "fallo") {
+      if (iconosEstado === "pidiendo") return;
+      iconosEstado = "pidiendo";
+      if (!document.querySelector('script[src*="iconos.js"]')) {
+        const si = document.createElement("script");
+        si.src = "./iconos.js";
+        si.async = true;
+        si.onerror = () => {
+          iconosEstado = "fallo";
+          VB.icons();
+        };
+        document.head.appendChild(si);
+        return;
+      }
+      if (document.readyState !== "complete") {
+        window.addEventListener("load", () => {
+          iconosEstado = window.VB_ICONOS ? "" : "fallo";
+          VB.icons();
+        }, {
+          once: true
+        });
+        return;
+      }
+      iconosEstado = "fallo";
+    }
     if (window.lucide && window.lucide.createIcons) {
       window.lucide.createIcons();
       return;
@@ -506,7 +532,7 @@
     yaRegistrados[evento] = true;
     VB.track(evento, datos);
   };
-  const css = `\n  i[data-lucide]{display:inline-block;flex-shrink:0}\n  svg.lucide{flex-shrink:0}\n  .vbchat{--wa-bg:#0B141A;--wa-head:#1F2C34;--wa-in:#1F2C34;--wa-out:#005C4B;--wa-text:#E9EDEF;--wa-sub:#8696A0;--wa-sub-out:#C5D6D1;--wa-chip:#0B141A;--wa-chip-b:#2A3942;--wa-chip-t:#53BDEB;--wa-doodle:rgba(255,255,255,.035)}\n  .vbchat.vb-claro{--wa-bg:#EFEAE2;--wa-head:#008069;--wa-in:#FFFFFF;--wa-out:#D9FDD3;--wa-text:#111B21;--wa-sub:#5E6E78;--wa-sub-out:#4A5A63;--wa-chip:#FFFFFF;--wa-chip-b:#C3CBD0;--wa-chip-t:#00715D;--wa-doodle:rgba(0,0,0,.035)}\n  .vbchat .vb-body{background-color:var(--wa-bg);background-image:radial-gradient(var(--wa-doodle) 1.2px,transparent 1.2px);background-size:18px 18px}\n  .vbchat .vb-b{max-width:82%;padding:6px 9px 8px;border-radius:8px;font-size:14.5px;line-height:1.38;color:var(--wa-text);box-shadow:0 1px .5px rgba(0,0,0,.13);position:relative;word-wrap:break-word;white-space:pre-line}\n  .vbchat .vb-in{background:var(--wa-in);align-self:flex-start;border-top-left-radius:0}\n  .vbchat .vb-out{background:var(--wa-out);align-self:flex-end;border-top-right-radius:0}\n  .vbchat .vb-t{display:block;text-align:right;font-size:11px;color:var(--wa-sub);margin-top:2px;margin-bottom:-3px}\n  .vbchat .vb-out .vb-t{color:var(--wa-sub-out)}\n  .vbchat .vb-head{background:var(--wa-head);color:#fff}\n  .vbchat .vb-head .vb-sub{color:rgba(255,255,255,.8)}\n  .vbchat .vb-chip{background:var(--wa-chip);border:1px solid var(--wa-chip-b);color:var(--wa-chip-t);border-radius:999px;padding:0 16px;min-height:44px;font-size:14.5px;font-weight:600;transition:background .15s,transform .1s}\n  .vbchat .vb-chip:hover{filter:brightness(1.12)}\n  .vbchat .vb-chip:active{transform:scale(.97)}\n  .vbchat .vb-foot{background:var(--wa-head)}\n  .vbchat.vb-claro .vb-foot{background:#F0F2F5}\n  .vbchat .vb-input{background:var(--wa-chip);color:var(--wa-text);border:1px solid var(--wa-chip-b)}\n  .vbchat .vb-typing{display:inline-flex;gap:4px;padding:12px 12px}\n  .vbchat .vb-typing i{width:7px;height:7px;border-radius:50%;background:var(--wa-sub);animation:vbdot 1.1s infinite}\n  .vbchat .vb-typing i:nth-child(2){animation-delay:.15s}.vbchat .vb-typing i:nth-child(3){animation-delay:.3s}\n  @keyframes vbdot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}\n  .vb-launcher{transition:bottom .25s ease,filter .15s,transform .2s,opacity .2s}\n  .vb-launcher[data-oculto="true"]{opacity:0;transform:translateY(16px) scale(.9);pointer-events:none}\n  body.vb-barra-activa .vb-launcher{bottom:6rem}\n  .vbchat .vb-check{letter-spacing:-3px;margin-left:2px;transition:color .3s}\n  .vbchat .vb-leido{color:#53BDEB}\n  .vbchat .vb-fila{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:24px}\n  .vbchat .vb-fila::-webkit-scrollbar{display:none}\n  .vbchat .vb-fila>*{flex:0 0 auto}\n  .vb-pop{animation:vbpop .22s ease-out both}\n  @keyframes vbpop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}\n  .vb-panel{transform-origin:bottom right;transition:opacity .2s ease,transform .2s ease}\n  .vb-panel[data-open="false"]{opacity:0;transform:translateY(12px) scale(.98);pointer-events:none;visibility:hidden}\n  .vb-panel[data-open="true"]{opacity:1;transform:none;visibility:visible}\n  .vb-aviso{transition:opacity .2s ease,transform .2s ease}\n  .vb-aviso[data-open="false"]{opacity:0;transform:translateY(12px);pointer-events:none;visibility:hidden}\n  @media (prefers-reduced-motion: reduce){.vb-pop,.vbchat .vb-typing i{animation:none}.vb-panel,.vb-aviso,.vb-launcher{transition:none}}\n  `;
+  const css = `\n  i[data-lucide]{display:inline-block;flex-shrink:0}\n  svg.lucide{flex-shrink:0}\n  .vbchat{--wa-bg:#0B141A;--wa-head:#1F2C34;--wa-in:#1F2C34;--wa-out:#005C4B;--wa-text:#E9EDEF;--wa-sub:#8696A0;--wa-sub-out:#C5D6D1;--wa-chip:#0B141A;--wa-chip-b:#2A3942;--wa-chip-t:#53BDEB;--wa-doodle:rgba(255,255,255,.035)}\n  .vbchat.vb-claro{--wa-bg:#EFEAE2;--wa-head:#008069;--wa-in:#FFFFFF;--wa-out:#D9FDD3;--wa-text:#111B21;--wa-sub:#5E6E78;--wa-sub-out:#4A5A63;--wa-chip:#FFFFFF;--wa-chip-b:#C3CBD0;--wa-chip-t:#00715D;--wa-doodle:rgba(0,0,0,.035)}\n  .vbchat .vb-body{background-color:var(--wa-bg);background-image:radial-gradient(var(--wa-doodle) 1.2px,transparent 1.2px);background-size:18px 18px}\n  .vbchat .vb-b{max-width:82%;padding:6px 9px 8px;border-radius:8px;font-size:14.5px;line-height:1.38;color:var(--wa-text);box-shadow:0 1px .5px rgba(0,0,0,.13);position:relative;word-wrap:break-word;white-space:pre-line}\n  .vbchat .vb-in{background:var(--wa-in);align-self:flex-start;border-top-left-radius:0}\n  .vbchat .vb-out{background:var(--wa-out);align-self:flex-end;border-top-right-radius:0}\n  .vbchat .vb-t{display:block;text-align:right;font-size:11px;color:var(--wa-sub);margin-top:2px;margin-bottom:-3px}\n  .vbchat .vb-out .vb-t{color:var(--wa-sub-out)}\n  .vbchat .vb-head{background:var(--wa-head);color:#fff}\n  .vbchat .vb-head .vb-sub{color:rgba(255,255,255,.8)}\n  .vbchat .vb-chip{background:var(--wa-chip);border:1px solid var(--wa-chip-b);color:var(--wa-chip-t);border-radius:999px;padding:0 16px;min-height:44px;font-size:14.5px;font-weight:600;transition:background .15s,transform .1s}\n  .vbchat .vb-chip:hover{filter:brightness(1.12)}\n  .vbchat .vb-chip:active{transform:scale(.93);filter:brightness(1.2)}\n  .vbchat .vb-foot{background:var(--wa-head)}\n  .vbchat.vb-claro .vb-foot{background:#F0F2F5}\n  .vbchat .vb-input{background:var(--wa-chip);color:var(--wa-text);border:1px solid var(--wa-chip-b)}\n  .vbchat .vb-typing{display:inline-flex;gap:4px;padding:12px 12px}\n  .vbchat .vb-typing i{width:7px;height:7px;border-radius:50%;background:var(--wa-sub);animation:vbdot 1.1s infinite}\n  .vbchat .vb-typing i:nth-child(2){animation-delay:.15s}.vbchat .vb-typing i:nth-child(3){animation-delay:.3s}\n  @keyframes vbdot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}\n  .vb-launcher{transition:translate .3s cubic-bezier(.16,1,.3,1),filter .15s,transform .2s,opacity .2s}\n  .vb-launcher[data-oculto="true"]{opacity:0;transform:translateY(16px) scale(.9);pointer-events:none}\n  body.vb-barra-activa .vb-launcher{translate:0 -5rem}\n  .vbchat .vb-check{letter-spacing:-3px;margin-left:2px;transition:color .3s}\n  .vbchat .vb-leido{color:#53BDEB}\n  .vbchat .vb-fila{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:24px}\n  .vbchat .vb-fila::-webkit-scrollbar{display:none}\n  .vbchat .vb-fila>*{flex:0 0 auto}\n  .vb-pop{animation:vbpop .22s ease-out both}\n  @keyframes vbpop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}\n  .vbchat .vb-in.vb-pop{animation:vbin .34s cubic-bezier(.2,.9,.3,1.15) both;transform-origin:0 0}\n  .vbchat .vb-out.vb-pop{animation:vbout .3s cubic-bezier(.2,.9,.3,1.15) both;transform-origin:100% 0}\n  @keyframes vbin{from{opacity:0;transform:translate3d(-12px,4px,0) scale(.9)}to{opacity:1;transform:none}}\n  @keyframes vbout{from{opacity:0;transform:translate3d(12px,4px,0) scale(.9)}to{opacity:1;transform:none}}\n  .vbchat .vb-chip.vb-pop:nth-child(2){animation-delay:.05s}.vbchat .vb-chip.vb-pop:nth-child(3){animation-delay:.1s}.vbchat .vb-chip.vb-pop:nth-child(4){animation-delay:.15s}.vbchat .vb-chip.vb-pop:nth-child(n+5){animation-delay:.2s}\n  .vb-launcher[data-oculto="false"]{animation:vbllega .55s cubic-bezier(.34,1.56,.64,1) both}\n  @keyframes vbllega{from{opacity:0;transform:translateY(18px) scale(.6)}to{opacity:1;transform:none}}\n  .vb-launcher::after{content:"";position:absolute;inset:0;border-radius:999px;border:2px solid #25D366;opacity:0;pointer-events:none}\n  .vb-launcher[data-oculto="false"]::after{animation:vbllama 1.6s ease-out .5s 2}\n  @keyframes vbllama{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}\n  html[data-mov="ninguno"] .vb-pop,html[data-mov="ninguno"] .vb-launcher,html[data-mov="ninguno"] .vb-launcher::after{animation:none!important}\n  .vb-panel{transform-origin:bottom right;transition:opacity .2s ease,transform .2s ease}\n  .vb-panel[data-open="false"]{opacity:0;transform:translateY(12px) scale(.98);pointer-events:none;visibility:hidden}\n  .vb-panel[data-open="true"]{opacity:1;transform:none;visibility:visible}\n  .vb-aviso{transition:opacity .2s ease,transform .2s ease}\n  .vb-aviso[data-open="false"]{opacity:0;transform:translateY(12px);pointer-events:none;visibility:hidden}\n  @media (prefers-reduced-motion: reduce){.vb-pop,.vbchat .vb-in.vb-pop,.vbchat .vb-out.vb-pop,.vbchat .vb-typing i,.vb-launcher,.vb-launcher::after{animation:none!important}.vb-panel,.vb-aviso,.vb-launcher{transition:none}}\n  `;
   const injectCSS = () => {
     if (document.getElementById("vb-chat-css")) return;
     const st = document.createElement("style");
@@ -541,18 +567,44 @@
     opciones = opciones || {};
     const estado = opciones.estadoEl;
     const cancelado = opciones.cancelado || (() => false);
+    const reservar = !!opciones.reservar;
+    const lugares = reservar ? (mensajes || []).map(m => {
+      const b = bubble(m.texto, m.de, m.hora);
+      b.classList.remove("vb-pop");
+      b.style.visibility = "hidden";
+      contenedor.appendChild(b);
+      return b;
+    }) : [];
+    const mostrar = (i, m, leido) => {
+      if (!reservar) {
+        contenedor.appendChild(bubble(m.texto, m.de, m.hora, leido));
+        contenedor.scrollTop = contenedor.scrollHeight;
+        return;
+      }
+      const b = lugares[i];
+      b.style.visibility = "";
+      if (!leido) b.classList.add("vb-pop"); else {
+        const c = b.querySelector(".vb-check");
+        if (c) c.classList.add("vb-leido");
+      }
+    };
     let n = 0;
     for (const m of mensajes || []) {
+      const i = n;
       if (cancelado()) return;
       if (n++ < (opciones.inmediatos || 0)) {
-        contenedor.appendChild(bubble(m.texto, m.de, m.hora, true));
+        mostrar(i, m, true);
         continue;
       }
       if (m.de === "bot") {
         if (estado) estado.textContent = "escribiendo…";
         const t = typingEl();
-        contenedor.appendChild(t);
-        const ultimo = contenedor.querySelector(".vb-out:last-of-type .vb-check");
+        if (reservar) {
+          t.style.cssText = "position:absolute;left:0;top:0;padding:0;visibility:visible";
+          lugares[i].appendChild(t);
+        } else contenedor.appendChild(t);
+        const visibles = [ ...contenedor.querySelectorAll(".vb-out") ].filter(x => x.style.visibility !== "hidden");
+        const ultimo = visibles.length && visibles[visibles.length - 1].querySelector(".vb-check");
         if (ultimo) ultimo.classList.add("vb-leido");
         await wait(Math.min(1700, 500 + String(m.texto).length * 18));
         t.remove();
@@ -562,8 +614,7 @@
         await wait(900);
         if (cancelado()) return;
       }
-      contenedor.appendChild(bubble(m.texto, m.de, m.hora));
-      contenedor.scrollTop = contenedor.scrollHeight;
+      mostrar(i, m, false);
     }
     if (opciones.alTerminar && !cancelado()) opciones.alTerminar();
   };

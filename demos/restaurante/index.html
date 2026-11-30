@@ -38,6 +38,14 @@
     .rebote { animation: rebote .35s ease-out; }
     @keyframes rebote { 40% { transform: scale(1.35); } }
     @media (prefers-reduced-motion: reduce) { .hoja, .velo { transition: none; } .rebote { animation: none; } }
+    /* Movimiento del restaurante: juguetón, con rebote (ver movimiento.js) */
+    /* Las secciones de abajo no se dibujan hasta acercarse: la primera pantalla aparece antes */
+    main > section:not(:first-child) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+    :root { --mv-ease: cubic-bezier(.34,1.56,.64,1); }
+    .vapor { opacity: .85; }
+    html[data-mov="completo"] .vapor { animation: vapor 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+    html[data-mov="completo"] .vapor.v2 { animation-delay: -1.1s; } html[data-mov="completo"] .vapor.v3 { animation-delay: -2.2s; }
+    @keyframes vapor { 0% { opacity: 0; transform: translateY(10px) scaleY(.85); } 35% { opacity: .9; } 100% { opacity: 0; transform: translateY(-14px) scaleY(1.05); } }
 
     /* Colores por defecto (config.js los reemplaza al cargar) */
     :root { --c-fondo: 255 255 255; --c-superficie: 246 243 250; --c-linea: 230 224 236; --c-acento: 214 0 111; --c-acentoSuave: 255 200 61; --c-texto: 27 19 32; --c-textoSuave: 107 95 114; }
@@ -103,9 +111,9 @@
       <a class="wa" href="https://wa.me/524761900495?text=Hola%2C%20quiero%20hacer%20un%20pedido.">Escribir por WhatsApp al 476 190 0495</a>
   </div>
 
-  <script defer src="./iconos.js"></script>
   <script defer src="./config.js"></script>
   <script defer src="./bot.js"></script>
+  <script defer src="./movimiento.js"></script>
   <script defer src="./app.js"></script>
-</body>
+  </body>
 </html>

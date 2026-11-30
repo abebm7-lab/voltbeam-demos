@@ -1,5 +1,6 @@
 window.SITE_CONFIG = {
   modoDemo: true,
+  movimiento: "completo",
   negocio: {
     nombre: "MotorLab",
     ciudad: "León",
@@ -90,7 +91,8 @@ window.SITE_CONFIG = {
         texto: "Con tu número de folio",
         ancla: "#seguimiento"
       } ],
-      botonGrua: "Necesito grúa"
+      botonGrua: "Necesito grúa",
+      auto: true
     },
     cotizador: {
       activo: true,

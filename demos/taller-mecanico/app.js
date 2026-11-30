@@ -24,6 +24,7 @@
   const e = VB.esc;
   const $ = s => document.querySelector(s);
   const T = Object.assign({
+    tocaZona: "Toca dónde sientes la falla",
     menu: "Menú",
     tuVehiculo: "Tu vehículo",
     servicios: "Servicios",
@@ -57,6 +58,15 @@
   VB.analytics(C.analitica);
   const mxn = n => "$" + Math.round(n).toLocaleString("es-MX");
   const redondear = n => Math.round(n / 50) * 50;
+  const MV = window.VBM || {
+    activo: false,
+    completo: false,
+    observar() {}
+  };
+  const vehiculoCorto = () => {
+    const v = vehiculoTexto();
+    return /^auto \(/.test(v) ? v.replace(/^auto \((.*)\)$/, "auto $1") : v;
+  };
   function activo(n) {
     return S[n] && S[n].activo;
   }
@@ -97,6 +107,23 @@
     const auto = fc.querySelector("[name=auto]").value.trim();
     return auto ? auto + " (" + VB.minus(t.nombre) + ")" : "auto (" + VB.minus(t.nombre) + ")";
   };
+  const ZONAS_DEF = [ [ 75, 78 ], [ 86, 50 ], [ 55, 42 ], [ 8, 74 ], [ 25, 78 ], [ 44, 33 ] ];
+  const autoSVG = () => '<svg viewBox="0 0 400 170" class="block w-full h-auto" aria-hidden="true">' + '<path d="M8 160H392" stroke="rgb(255 255 255 / .18)" stroke-width="2" stroke-dasharray="10 8"/>' + '<g class="carro">' + '<path d="M20 118C20 100 30 92 50 88l60-8c20-22 50-36 90-38h50c28 0 50 14 68 34l42 8c18 4 26 14 26 28v10c0 6-6 10-14 10H28c-6 0-8-4-8-10z" fill="rgb(var(--c-acento))"/>' + '<path d="M122 82c18-20 40-30 74-30h10v30z" fill="rgb(var(--c-texto))" opacity=".85"/>' + '<path d="M216 52h30c22 0 42 10 58 28l-88 2z" fill="rgb(var(--c-texto))" opacity=".85"/>' + '<path d="M60 104H366" stroke="rgb(var(--c-texto))" stroke-opacity=".25" stroke-width="2"/>' + '<path d="M210 86v40" stroke="rgb(var(--c-texto))" stroke-opacity=".3" stroke-width="2"/>' + '<rect x="370" y="94" width="14" height="8" rx="2" fill="#FFF3C4"/><rect x="20" y="98" width="10" height="9" rx="2" fill="#FF6B5B"/>' + '<path d="M14 128h14" stroke="#8B9098" stroke-width="5" stroke-linecap="round"/>' + [ 100, 300 ].map(x => '<g class="rueda" style="transform-origin:' + x + 'px 132px"><circle cx="' + x + '" cy="132" r="26" fill="#15181C"/><circle cx="' + x + '" cy="132" r="14" fill="#8B9098"/><path d="M' + x + " 120v24M" + (x - 12) + ' 132h24" stroke="#15181C" stroke-width="4"/><circle cx="' + x + '" cy="132" r="4" fill="#15181C"/></g>').join("") + "</g>" + "</svg>";
+  const autoZonas = () => {
+    const lista = S.sintomas && S.sintomas.activo && S.sintomas.lista || [];
+    if (!lista.length) return "";
+    return '<div id="auto-zonas" class="relative">' + autoSVG() + lista.map((x, i) => {
+      const z = Array.isArray(x.zona) ? x.zona : ZONAS_DEF[i % ZONAS_DEF.length];
+      return '<button type="button" data-zona="' + i + '" class="zona group absolute w-11 h-11 -ml-[22px] -mt-[22px] grid place-items-center" style="left:' + Number(z[0]) + "%;top:" + Number(z[1]) + "%;--i:" + i + '" aria-label="' + e(x.nombre) + ': ver qué puede ser">' + '<span class="relative w-5 h-5 rounded-full bg-white text-white border-[5px] border-texto shadow-[0_0_0_3px_rgb(var(--c-acento))] mv-pulso group-hover:scale-125 group-focus-visible:scale-125 transition-transform"></span>' + '<span class="pointer-events-none absolute bottom-full mb-1 whitespace-nowrap bg-white text-texto text-xs font-bold px-2 py-1 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">' + e(x.nombre) + "</span>" + "</button>";
+    }).join("") + "</div>" + '<p class="mt-2 text-sm text-white/70 flex items-center gap-2"><i data-lucide="hand" class="w-4 h-4 text-acento"></i>' + e(T.tocaZona) + "</p>";
+  };
+  const medidorSVG = () => '<svg viewBox="0 0 200 112" class="w-full max-w-[220px] h-auto" aria-hidden="true">' + '<path d="M22 100a78 78 0 0 1 156 0" fill="none" stroke="rgb(255 255 255 / .15)" stroke-width="12" stroke-linecap="round"/>' + '<path d="M136 34a78 78 0 0 1 42 66" fill="none" stroke="rgb(var(--c-acento))" stroke-width="12" stroke-linecap="round" opacity=".9"/>' + Array.from({
+    length: 11
+  }, (_, k) => {
+    const a = Math.PI * (1 - k / 10);
+    const x1 = 100 + 62 * Math.cos(a), y1 = 100 - 62 * Math.sin(a), x2 = 100 + (k % 5 ? 56 : 50) * Math.cos(a), y2 = 100 - (k % 5 ? 56 : 50) * Math.sin(a);
+    return '<path d="M' + x1.toFixed(1) + " " + y1.toFixed(1) + "L" + x2.toFixed(1) + " " + y2.toFixed(1) + '" stroke="rgb(255 255 255 / .55)" stroke-width="2"/>';
+  }).join("") + '<g id="cot-aguja" style="transform-origin:100px 100px;transform:rotate(-90deg)"><path d="M100 104L97 100 100 34 103 100z" fill="#fff"/></g>' + '<circle cx="100" cy="100" r="8" fill="rgb(var(--c-acento))"/><circle cx="100" cy="100" r="3" fill="rgb(var(--c-texto))"/>' + "</svg>";
   const R = {};
   R.avisoDemo = s => '<aside aria-label="Aviso de demostración" class="bg-acento text-texto text-sm"><div class="mx-auto max-w-6xl px-2 sm:px-6 flex items-center gap-1">' + '<a href="../../" class="inline-flex items-center justify-center min-h-11 min-w-11 px-3 shrink-0" aria-label="Volver a VoltBeam"><i data-lucide="arrow-left" class="w-4 h-4"></i></a>' + '<p class="flex-1 truncate font-semibold"><span class="sm:hidden">Demo VoltBeam</span><span class="hidden sm:inline">' + e(s.texto) + "</span></p>" + '<button type="button" data-compartir class="shrink-0 inline-flex items-center gap-1.5 min-h-11 min-w-11 justify-center px-3 font-semibold" aria-label="Compartir esta demo"><i data-lucide="share-2" class="w-4 h-4"></i><span class="hidden sm:inline">Compartir</span></button>' + '<a href="' + e(VB.waUrl(s.numero, s.mensaje)) + '" target="_blank" rel="noopener" data-origen="aviso-demo" class="shrink-0 inline-flex items-center min-h-11 px-3 font-bold underline underline-offset-4">' + e(s.enlaceTexto) + "</a>" + "</div></aside>";
   R.menuSuperior = () => {
@@ -116,8 +143,8 @@
     } ]).filter(l => !/^#/.test(l.ancla) || activo(l.ancla.slice(1)));
     return '<header class="sticky top-0 z-50 bg-texto text-white">' + '<nav class="mx-auto max-w-6xl h-16 px-3 sm:px-8 flex items-center gap-2 sm:gap-6" aria-label="Principal">' + '<a href="#inicio" class="mr-auto flex items-baseline gap-2 min-h-11 px-2 pt-2.5"><span class="font-display font-extrabold text-[1.7rem] tracking-tight leading-none">' + e(N.nombre) + '</span><span class="font-display font-semibold text-acento text-lg leading-none">' + e(N.ciudad) + "</span></a>" + '<div class="hidden md:flex gap-6 font-medium text-white/80">' + links.map(l => '<a href="' + e(l.ancla) + '" class="hover:text-white">' + e(l.texto) + "</a>").join("") + "</div>" + (links.length ? '<button type="button" data-menu-boton aria-expanded="false" aria-controls="menu-movil" class="md:hidden w-11 h-11 grid place-items-center" aria-label="' + e(T.menu) + '"><i data-lucide="menu" class="w-6 h-6"></i></button>' : "") + '<a href="' + e(VB.waUrl(NUM, M.grua)) + '" target="_blank" rel="noopener" data-origen="grua-menu" class="inline-flex items-center gap-2 h-11 px-4 bg-acento text-texto font-display font-bold text-lg"><i data-lucide="siren" class="w-[18px] h-[18px]"></i>' + e(m.boton || "Grúa") + "</a>" + "</nav>" + '<div id="menu-movil" data-menu-panel hidden class="md:hidden border-t border-white/15 px-3 pb-3">' + links.map(l => '<a class="flex items-center h-12 px-2 font-display font-bold text-xl border-b border-white/10 last:border-0" href="' + e(l.ancla) + '">' + e(l.texto) + "</a>").join("") + "</div>" + "</header>";
   };
-  R.hero = s => '<section id="inicio" class="bg-texto text-white">' + '<div class="mx-auto max-w-6xl px-5 sm:px-8 pt-10 pb-14 sm:pt-20 sm:pb-20">' + '<p class="font-display font-semibold text-acento text-xl">' + e(N.lema) + " en " + e(N.ciudad) + "</p>" + '<h1 class="mt-3 font-display font-extrabold text-[3.4rem] leading-[.9] sm:text-[6.2rem] tracking-[-0.015em] max-w-4xl text-balance">' + e(s.titulo) + "</h1>" + '<p class="mt-6 text-lg sm:text-xl text-white/80 max-w-2xl leading-relaxed">' + e(s.subtitulo) + "</p>" + '<div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-px bg-white/15 border border-white/15">' + (s.accesos || []).filter(a => activo(String(a.ancla).slice(1))).map(a => '<a href="' + e(a.ancla) + '" class="group bg-texto p-4 sm:p-6 flex flex-col gap-3 hover:bg-[#1f2329] transition">' + '<i data-lucide="' + e(a.icono) + '" class="w-7 h-7 text-acento"></i>' + '<span class="font-display font-bold text-[1.35rem] sm:text-2xl leading-tight">' + e(a.titulo) + "</span>" + '<span class="text-sm text-white/70 flex items-center justify-between gap-2">' + e(a.texto) + '<i data-lucide="arrow-down-right" class="w-4 h-4 text-white/50 group-hover:text-acento transition"></i></span>' + "</a>").join("") + "</div>" + (s.botonGrua ? '<div class="mt-8">' + waLink(s.botonGrua, M.grua, "grua-hero", "primario", "siren") + "</div>" : "") + "</div>" + '<div class="franja h-3" aria-hidden="true"></div>' + "</section>";
-  R.cotizador = s => seccion("cotizador", titulo(s.titulo, s.subtitulo) + '<form id="form-cotizador" class="mt-10 grid lg:grid-cols-[1.3fr_1fr] border-2 border-texto bg-superficie" novalidate>' + '<div class="p-5 sm:p-8 space-y-8">' + "<div>" + paso(1, T.tuVehiculo) + '<div class="mt-4 grid grid-cols-3 gap-2">' + (s.tipos || []).map((t, i) => '<label class="cursor-pointer"><input type="radio" name="tipo" value="' + i + '" class="peer sr-only"' + (i === 0 ? " checked" : "") + ">" + '<span class="h-full flex flex-col items-center justify-center gap-2 text-center border-2 border-textoSuave/50 p-3 font-semibold leading-tight peer-checked:border-texto peer-checked:bg-texto peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-acento transition"><i data-lucide="' + e(t.icono) + '" class="w-6 h-6"></i><span class="text-sm sm:text-base">' + e(t.nombre) + "</span></span></label>").join("") + "</div>" + '<label class="block mt-4"><span class="sr-only">' + e(T.marcaModelo) + '</span><input name="auto" list="lista-marcas" placeholder="' + e(T.marcaModelo) + '" maxlength="60" autocomplete="off" class="w-full h-12 border-2 border-textoSuave/50 bg-fondo px-4 text-[16px] placeholder:text-textoSuave focus:border-texto focus:outline-none"></label>' + (s.marcas && s.marcas.length ? '<datalist id="lista-marcas">' + s.marcas.map(m => '<option value="' + e(m) + '">').join("") + "</datalist>" : "") + "</div>" + "<div>" + paso(2, T.servicios) + '<ul class="mt-4 divide-y divide-linea border-y border-linea">' + (s.servicios || []).map((sv, i) => '<li><label class="flex items-center gap-4 py-3.5 min-h-14 cursor-pointer">' + '<input type="checkbox" name="servicio" value="' + i + '" class="w-5 h-5 accent-[rgb(var(--c-acento))] shrink-0">' + '<span class="flex-1 font-medium leading-snug">' + e(sv.nombre) + "</span>" + '<span class="text-sm text-textoSuave tabular-nums text-right" data-rango="' + i + '"></span>' + "</label></li>").join("") + "</ul>" + "</div>" + "</div>" + '<div id="cot-panel" class="bg-texto text-white p-5 sm:p-8 flex flex-col">' + paso(3, T.estimado, true) + '<p id="cot-rango" class="mt-6 font-display font-extrabold text-[3.2rem] sm:text-6xl leading-none tabular-nums text-acento">$0</p>' + '<p id="cot-detalle" class="mt-3 text-white/75">' + e(T.eligeServicio) + "</p>" + '<ul id="cot-lista" class="mt-6 space-y-2 text-white/90"></ul>' + '<p id="cot-error" class="hidden mt-4 text-[#FFB59A] font-semibold" role="alert"></p>' + '<div class="mt-auto pt-8 space-y-2"><button type="submit" class="' + BTN.primario + ' w-full"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(s.boton || "Mandar cotización") + "</button>" + (s.botonImprimir ? '<button type="button" id="cot-imprimir" class="' + BTN.contornoClaro + ' w-full text-lg"><i data-lucide="printer" class="w-5 h-5"></i>' + e(s.botonImprimir) + "</button>" : "") + "</div>" + "</div>" + "</form>" + '<div id="cot-barra" class="lg:hidden invisible fixed z-[55] inset-x-0 bottom-0 bg-texto text-white border-t-4 border-acento px-4 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] flex items-center gap-3 translate-y-full transition-transform duration-200" aria-hidden="true">' + '<div class="flex-1 min-w-0"><p class="text-xs text-white/70">' + e(T.estimado) + '</p><p id="cot-barra-rango" class="font-display font-extrabold text-2xl text-acento tabular-nums leading-tight">$0</p></div>' + '<a href="#cot-panel" tabindex="-1" class="inline-flex items-center gap-1.5 h-12 px-4 bg-acento text-texto font-display font-bold text-lg">' + e(T.verEstimado) + '<i data-lucide="arrow-down" class="w-4 h-4"></i></a>' + "</div>");
+  R.hero = s => '<section id="inicio" class="bg-texto text-white mv-ruido">' + '<div class="mx-auto max-w-6xl px-5 sm:px-8 pt-8 pb-14 sm:pt-20 sm:pb-20">' + '<div class="grid lg:grid-cols-[1.05fr_.95fr] gap-6 lg:gap-12 items-center">' + "<div>" + '<p class="font-display font-semibold text-acento text-lg sm:text-xl">' + e(N.lema) + " en " + e(N.ciudad) + "</p>" + '<h1 class="mt-2 sm:mt-3 font-display font-extrabold text-[2.75rem] leading-[.92] sm:text-[5.4rem] tracking-[-0.015em] max-w-4xl text-balance">' + e(s.titulo) + "</h1>" + '<p class="mt-4 sm:mt-6 text-base sm:text-xl text-white/80 max-w-2xl leading-relaxed">' + e(s.subtitulo) + "</p>" + "</div>" + (s.auto !== false ? '<div class="max-w-[520px] w-full justify-self-center">' + autoZonas() + "</div>" : "") + "</div>" + '<div class="mt-8 sm:mt-10 grid grid-cols-2 lg:grid-cols-4 gap-px bg-white/15 border border-white/15" data-mv-hijos="izq" data-mv-paso="70">' + (s.accesos || []).filter(a => activo(String(a.ancla).slice(1))).map(a => '<a href="' + e(a.ancla) + '" class="group bg-texto p-4 sm:p-6 flex flex-col gap-3 hover:bg-[#1f2329] transition">' + '<i data-lucide="' + e(a.icono) + '" class="w-7 h-7 text-acento"></i>' + '<span class="font-display font-bold text-[1.35rem] sm:text-2xl leading-tight">' + e(a.titulo) + "</span>" + '<span class="text-sm text-white/70 flex items-center justify-between gap-2">' + e(a.texto) + '<i data-lucide="arrow-down-right" class="w-4 h-4 text-white/50 group-hover:text-acento transition"></i></span>' + "</a>").join("") + "</div>" + (s.botonGrua ? '<div class="mt-8">' + waLink(s.botonGrua, M.grua, "grua-hero", "primario", "siren") + "</div>" : "") + "</div>" + '<div class="franja h-3" aria-hidden="true"></div>' + "</section>";
+  R.cotizador = s => seccion("cotizador", titulo(s.titulo, s.subtitulo) + '<form id="form-cotizador" class="mt-10 grid lg:grid-cols-[1.3fr_1fr] border-2 border-texto bg-superficie" novalidate>' + '<div class="p-5 sm:p-8 space-y-8">' + "<div>" + paso(1, T.tuVehiculo) + '<div class="mt-4 grid grid-cols-3 gap-2">' + (s.tipos || []).map((t, i) => '<label class="cursor-pointer"><input type="radio" name="tipo" value="' + i + '" class="peer sr-only"' + (i === 0 ? " checked" : "") + ">" + '<span class="h-full flex flex-col items-center justify-center gap-2 text-center border-2 border-textoSuave/50 p-3 font-semibold leading-tight peer-checked:border-texto peer-checked:bg-texto peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-acento transition"><i data-lucide="' + e(t.icono) + '" class="w-6 h-6"></i><span class="text-sm sm:text-base">' + e(t.nombre) + "</span></span></label>").join("") + "</div>" + '<label class="block mt-4"><span class="sr-only">' + e(T.marcaModelo) + '</span><input name="auto" list="lista-marcas" placeholder="' + e(T.marcaModelo) + '" maxlength="60" autocomplete="off" class="w-full h-12 border-2 border-textoSuave/50 bg-fondo px-4 text-[16px] placeholder:text-textoSuave focus:border-texto focus:outline-none"></label>' + (s.marcas && s.marcas.length ? '<datalist id="lista-marcas">' + s.marcas.map(m => '<option value="' + e(m) + '">').join("") + "</datalist>" : "") + "</div>" + "<div>" + paso(2, T.servicios) + '<ul class="mt-4 divide-y divide-linea border-y border-linea">' + (s.servicios || []).map((sv, i) => '<li><label class="flex items-center gap-4 py-3.5 min-h-14 cursor-pointer">' + '<input type="checkbox" name="servicio" value="' + i + '" class="w-5 h-5 accent-[rgb(var(--c-acento))] shrink-0">' + '<span class="flex-1 font-medium leading-snug">' + e(sv.nombre) + "</span>" + '<span class="text-sm text-textoSuave tabular-nums text-right" data-rango="' + i + '"></span>' + "</label></li>").join("") + "</ul>" + "</div>" + "</div>" + '<div id="cot-panel" class="bg-texto text-white p-5 sm:p-8 flex flex-col">' + paso(3, T.estimado, true) + '<div class="mt-5">' + medidorSVG() + "</div>" + '<p id="cot-rango" class="mt-2 font-display font-extrabold text-[3.2rem] sm:text-6xl leading-none tabular-nums text-acento">$0</p>' + '<p id="cot-detalle" class="mt-3 text-white/75">' + e(T.eligeServicio) + "</p>" + '<ul id="cot-lista" class="mt-6 space-y-2 text-white/90"></ul>' + '<p id="cot-error" class="hidden mt-4 text-[#FFB59A] font-semibold" role="alert"></p>' + '<div class="mt-auto pt-8 space-y-2"><button type="submit" class="' + BTN.primario + ' w-full"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(s.boton || "Mandar cotización") + "</button>" + (s.botonImprimir ? '<button type="button" id="cot-imprimir" class="' + BTN.contornoClaro + ' w-full text-lg"><i data-lucide="printer" class="w-5 h-5"></i>' + e(s.botonImprimir) + "</button>" : "") + "</div>" + "</div>" + "</form>" + '<div id="cot-barra" class="lg:hidden invisible fixed z-[55] inset-x-0 bottom-0 bg-texto text-white border-t-4 border-acento px-4 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] flex items-center gap-3 translate-y-full transition-transform duration-200" aria-hidden="true">' + '<div class="flex-1 min-w-0"><p class="text-xs text-white/70">' + e(T.estimado) + '</p><p id="cot-barra-rango" class="font-display font-extrabold text-2xl text-acento tabular-nums leading-tight">$0</p></div>' + '<a href="#cot-panel" tabindex="-1" class="inline-flex items-center gap-1.5 h-12 px-4 bg-acento text-texto font-display font-bold text-lg">' + e(T.verEstimado) + '<i data-lucide="arrow-down" class="w-4 h-4"></i></a>' + "</div>");
   R.sintomas = s => seccion("sintomas", titulo(s.titulo, s.subtitulo) + '<div class="mt-10 grid grid-cols-2 md:grid-cols-3 gap-2" role="group" aria-label="Síntomas">' + (s.lista || []).map((x, i) => '<button type="button" data-sintoma="' + i + '" aria-pressed="false" aria-controls="sintoma-detalle" class="text-left bg-superficie border-2 border-transparent p-4 sm:p-5 flex flex-col gap-3 hover:border-texto aria-pressed:border-texto aria-pressed:bg-texto aria-pressed:text-white transition">' + '<i data-lucide="' + e(x.icono) + '" class="w-6 h-6 text-acento"></i><span class="font-display font-bold text-xl leading-tight">' + e(x.nombre) + "</span>" + "</button>").join("") + "</div>" + '<div id="sintoma-detalle" class="mt-4 scroll-mt-24" aria-live="polite"></div>' + '<p class="mt-4 text-sm text-textoSuave flex items-center gap-2"><i data-lucide="info" class="w-4 h-4"></i>' + e(s.aviso) + "</p>", "bg-[#E2E5E8]");
   R.mantenimiento = s => seccion("mantenimiento", '<div class="grid lg:grid-cols-2 gap-10">' + "<div>" + titulo(s.titulo, s.subtitulo) + "</div>" + '<div class="border-2 border-texto bg-superficie p-5 sm:p-8">' + '<div class="grid grid-cols-2 gap-3">' + '<label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.kmActuales) + '</span><input id="km-actual" type="number" inputmode="numeric" min="0" max="2000000" step="100" value="48500" class="mt-1.5 w-full h-12 border-2 border-textoSuave/50 bg-fondo px-3 text-lg font-semibold tabular-nums focus:border-texto focus:outline-none"></label>' + '<label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.kmUltimo) + '</span><input id="km-ultimo" type="number" inputmode="numeric" min="0" max="2000000" step="100" value="45000" class="mt-1.5 w-full h-12 border-2 border-textoSuave/50 bg-fondo px-3 text-lg font-semibold tabular-nums focus:border-texto focus:outline-none"></label>' + "</div>" + '<fieldset class="mt-4"><legend class="text-sm font-semibold text-textoSuave">' + e(T.tipoAceite) + '</legend><div class="mt-1.5 grid grid-cols-2 gap-2">' + (s.aceites || []).map((a, i) => '<label class="cursor-pointer"><input type="radio" name="aceite" value="' + a.intervalo + '" data-nombre="' + e(a.nombre) + '" class="peer sr-only"' + (i === 0 ? " checked" : "") + '><span class="flex flex-col items-center justify-center h-14 border-2 border-textoSuave/50 font-semibold leading-tight peer-checked:border-texto peer-checked:bg-texto peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-acento">' + e(a.nombre) + '<span class="text-xs opacity-80">cada ' + Number(a.intervalo).toLocaleString("es-MX") + " km</span></span></label>").join("") + "</div></fieldset>" + '<div class="mt-7"><div class="h-4 bg-[#E2E5E8] overflow-hidden" role="presentation"><div id="km-barra" class="h-full bg-texto transition-all"></div></div>' + '<p id="km-texto" class="mt-3 font-display font-extrabold text-3xl leading-tight" aria-live="polite"></p><p id="km-sub" class="mt-1 text-textoSuave"></p></div>' + '<label class="mt-5 flex items-center justify-between gap-3"><span class="text-sm font-semibold text-textoSuave">Km que manejas al mes (aprox.)</span><input id="km-mes" type="number" inputmode="numeric" min="100" max="20000" step="100" value="' + e(s.kmAlMes || 1200) + '" class="w-28 h-11 border-2 border-textoSuave/50 bg-fondo px-3 text-right font-semibold tabular-nums focus:border-texto focus:outline-none"></label>' + '<div id="km-boton" class="mt-6 space-y-2"></div>' + "</div>" + "</div>");
   R.seguimiento = s => seccion("seguimiento", titulo(s.titulo, s.subtitulo, true) + '<form id="form-folio" class="mt-8 flex max-w-xl" novalidate>' + '<label class="flex-1"><span class="sr-only">' + e(T.folio) + '</span><input name="folio" required autocomplete="off" autocapitalize="characters" placeholder="Ej. ML-1024" class="w-full h-14 bg-white text-texto px-4 text-lg font-semibold uppercase placeholder:normal-case placeholder:font-normal placeholder:text-textoSuave focus:outline-none focus:ring-4 focus:ring-acento/60"></label>' + '<button type="submit" class="h-14 px-6 bg-acento text-texto font-display font-bold text-xl">' + e(T.buscar) + "</button>" + "</form>" + (C.modoDemo && (s.ejemplos || []).length ? '<p class="mt-2 text-sm text-white/75 flex flex-wrap items-center gap-x-1">' + e(T.pruebaFolios) + " " + s.ejemplos.map(x => '<button type="button" data-folio="' + e(x.folio) + '" class="min-h-11 px-1.5 underline underline-offset-4 text-white font-semibold">' + e(x.folio) + "</button>").join(" o ") + "</p>" : "") + '<div id="folio-resultado" class="mt-8" aria-live="polite"></div>', "bg-texto text-white");
@@ -143,6 +170,40 @@
       barra.setAttribute("aria-hidden", String(!ver));
       document.body.classList.toggle("vb-barra-activa", ver);
     };
+    const escala = Number(cfg.medidorMax) || (cfg.servicios || []).map(sv => sv.max).sort((x, y) => y - x).slice(0, 3).reduce((x, y) => x + y, 0) || 1e4;
+    const aguja = $("#cot-aguja");
+    if (aguja && MV.activo) requestAnimationFrame(() => {
+      aguja.style.transition = "transform .9s cubic-bezier(.34,1.35,.64,1)";
+    });
+    const moverAguja = v => {
+      if (aguja) aguja.style.transform = "rotate(" + (-90 + 180 * Math.max(0, Math.min(1, v / escala))).toFixed(1) + "deg)";
+    };
+    let previo = {
+      min: 0,
+      max: 0
+    }, rafRango = 0;
+    const contarRango = (min, max, n) => {
+      const el = $("#cot-rango"), de = previo;
+      previo = {
+        min: min,
+        max: max
+      };
+      cancelAnimationFrame(rafRango);
+      const pinta = (a, b) => {
+        el.textContent = n ? mxn(a) + "–" + mxn(b).slice(1) : "$0";
+      };
+      if (!MV.activo || !n) {
+        pinta(min, max);
+        return;
+      }
+      const t0 = performance.now(), ms = 520;
+      const paso = t => {
+        const p = Math.min(1, (t - t0) / ms), k = 1 - Math.pow(1 - p, 4);
+        pinta(redondear(de.min + (min - de.min) * k), redondear(de.max + (max - de.max) * k));
+        if (p < 1) rafRango = requestAnimationFrame(paso);
+      };
+      rafRango = requestAnimationFrame(paso);
+    };
     const calcular = () => {
       const f = (cfg.tipos[Number(fc.querySelector("[name=tipo]:checked").value)] || {
         factor: 1
@@ -154,10 +215,11 @@
       const min = elegidos.reduce((a, sv) => a + redondear(sv.min * f), 0);
       const max = elegidos.reduce((a, sv) => a + redondear(sv.max * f), 0);
       const rango = elegidos.length ? mxn(min) + "–" + mxn(max).slice(1) : "$0";
-      $("#cot-rango").textContent = rango;
+      contarRango(min, max, elegidos.length);
       $("#cot-barra-rango").textContent = rango;
+      moverAguja((min + max) / 2);
       $("#cot-rango").setAttribute("aria-label", elegidos.length ? "De " + mxn(min) + " a " + mxn(max) : "Sin servicios");
-      $("#cot-detalle").textContent = elegidos.length ? elegidos.length + (elegidos.length === 1 ? " servicio" : " servicios") + " para " + vehiculoTexto().replace(/^auto /, "") + "." : T.eligeServicio;
+      $("#cot-detalle").textContent = elegidos.length ? elegidos.length + (elegidos.length === 1 ? " servicio" : " servicios") + " para " + vehiculoCorto() + "." : T.eligeServicio;
       $("#cot-lista").innerHTML = elegidos.map(sv => '<li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 mt-1 text-acento"></i>' + e(sv.nombre) + "</li>").join("");
       elegidosN = elegidos.length;
       ponerBarra();
@@ -182,7 +244,7 @@
         factor: 1
       }).factor || 1;
       const hoy = VB.ahora(C.zonaHoraria || VB.zona).fecha;
-      $("#hoja-cotizacion").innerHTML = '<div style="font-family:Barlow,system-ui,sans-serif;max-width:720px;margin:0 auto">' + '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #15181C;padding-bottom:10px">' + "<div><p style=\"font:800 30px/1 'Barlow Condensed',sans-serif\">" + e(N.nombre) + ' <span style="color:#B93A00">' + e(N.ciudad) + "</span></p>" + '<p style="margin-top:4px;font-size:13px">' + e(N.direccion) + " · WhatsApp " + e(String(NUM).replace(/^52/, "").replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")) + "</p></div>" + '<div style="text-align:right;font-size:13px"><p style="font:700 20px/1 \'Barlow Condensed\',sans-serif">Cotización estimada</p><p>' + e(VB.fechaLarga(hoy)) + " de " + hoy.getFullYear() + "</p></div>" + "</div>" + '<p style="margin-top:16px;font-size:15px"><b>Vehículo:</b> ' + e(vehiculoTexto().replace(/^auto /, "")) + "</p>" + '<table style="width:100%;margin-top:12px;border-collapse:collapse;font-size:15px"><thead><tr><th style="text-align:left;border-bottom:1px solid #999;padding:8px 0">Servicio</th><th style="text-align:right;border-bottom:1px solid #999;padding:8px 0">Rango</th></tr></thead><tbody>' + r.elegidos.map(sv => '<tr><td style="padding:8px 0;border-bottom:1px solid #ddd">' + e(sv.nombre) + '</td><td style="padding:8px 0;border-bottom:1px solid #ddd;text-align:right">' + mxn(redondear(sv.min * f)) + " a " + mxn(redondear(sv.max * f)) + "</td></tr>").join("") + '</tbody><tfoot><tr><td style="padding:10px 0;font-weight:700">Total estimado</td><td style="padding:10px 0;text-align:right;font:800 22px \'Barlow Condensed\',sans-serif">' + mxn(r.min) + " a " + mxn(r.max) + "</td></tr></tfoot></table>" + '<p style="margin-top:14px;font-size:12px;color:#444">' + e(cfg.notaImpresion || "") + "</p>" + "</div>";
+      $("#hoja-cotizacion").innerHTML = '<div style="font-family:Barlow,system-ui,sans-serif;max-width:720px;margin:0 auto">' + '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #15181C;padding-bottom:10px">' + "<div><p style=\"font:800 30px/1 'Barlow Condensed',sans-serif\">" + e(N.nombre) + ' <span style="color:#B93A00">' + e(N.ciudad) + "</span></p>" + '<p style="margin-top:4px;font-size:13px">' + e(N.direccion) + " · WhatsApp " + e(String(NUM).replace(/^52/, "").replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")) + "</p></div>" + '<div style="text-align:right;font-size:13px"><p style="font:700 20px/1 \'Barlow Condensed\',sans-serif">Cotización estimada</p><p>' + e(VB.fechaLarga(hoy)) + " de " + hoy.getFullYear() + "</p></div>" + "</div>" + '<p style="margin-top:16px;font-size:15px"><b>Vehículo:</b> ' + e(vehiculoCorto()) + "</p>" + '<table style="width:100%;margin-top:12px;border-collapse:collapse;font-size:15px"><thead><tr><th style="text-align:left;border-bottom:1px solid #999;padding:8px 0">Servicio</th><th style="text-align:right;border-bottom:1px solid #999;padding:8px 0">Rango</th></tr></thead><tbody>' + r.elegidos.map(sv => '<tr><td style="padding:8px 0;border-bottom:1px solid #ddd">' + e(sv.nombre) + '</td><td style="padding:8px 0;border-bottom:1px solid #ddd;text-align:right">' + mxn(redondear(sv.min * f)) + " a " + mxn(redondear(sv.max * f)) + "</td></tr>").join("") + '</tbody><tfoot><tr><td style="padding:10px 0;font-weight:700">Total estimado</td><td style="padding:10px 0;text-align:right;font:800 22px \'Barlow Condensed\',sans-serif">' + mxn(r.min) + " a " + mxn(r.max) + "</td></tr></tfoot></table>" + '<p style="margin-top:14px;font-size:12px;color:#444">' + e(cfg.notaImpresion || "") + "</p>" + "</div>";
       VB.track("cotizacion_impresa", {
         servicios: r.elegidos.length
       });
@@ -382,6 +444,39 @@
         folio: o.folio
       }), "seguimiento") + "</div>";
       VB.icons();
+      if (MV.activo && out.animate) {
+        const paso = MV.completo ? 180 : 60;
+        out.querySelectorAll("ol > li").forEach((li, i) => {
+          li.animate([ {
+            opacity: 0,
+            transform: "translate3d(-14px,0,0)"
+          }, {
+            opacity: 1,
+            transform: "none"
+          } ], {
+            duration: 320,
+            delay: i * paso,
+            easing: "cubic-bezier(.2,.9,.2,1)",
+            fill: "backwards"
+          });
+          const ln = li.querySelector(".flex-1.h-0\\.5");
+          if (ln) {
+            ln.style.transformOrigin = "left";
+            ln.animate([ {
+              transform: "scaleX(0)"
+            }, {
+              transform: "scaleX(1)"
+            } ], {
+              duration: 300,
+              delay: i * paso + 160,
+              easing: "linear",
+              fill: "backwards"
+            });
+          }
+        });
+        const act = out.querySelector('[aria-current="step"] > div > span');
+        if (act) act.classList.add("mv-pulso");
+      }
     };
     ff.addEventListener("submit", ev => {
       ev.preventDefault();
@@ -393,6 +488,22 @@
       buscar(b.dataset.folio);
     }));
   }, "el seguimiento");
+  document.querySelectorAll("[data-zona]").forEach(z => z.addEventListener("click", () => {
+    const b = document.querySelector('[data-sintoma="' + z.dataset.zona + '"]');
+    if (!b) return;
+    VB.track("zona_auto", {
+      zona: Number(z.dataset.zona)
+    });
+    b.click();
+    if (window.innerWidth >= 768) $("#sintomas").scrollIntoView({
+      behavior: VB.suave,
+      block: "start"
+    });
+    b.focus({
+      preventScroll: true
+    });
+  }));
+  MV.observar();
   VB.rastrearClicsWA();
   VB.activarMenuMovil();
   VB.icons();

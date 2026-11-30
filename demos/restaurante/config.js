@@ -1,5 +1,6 @@
 window.SITE_CONFIG = {
   modoDemo: true,
+  movimiento: "completo",
   negocio: {
     nombre: "Comal 47",
     lema: "Cocina de barrio, hecha al momento.",

@@ -1,4 +1,5 @@
 window.SITE_CONFIG = {
+  movimiento: "completo",
   marca: {
     nombre: "VoltBeam",
     nombreParte1: "Volt",
@@ -36,7 +37,7 @@ window.SITE_CONFIG = {
     metaPixelId: "",
     googleAnalyticsId: ""
   },
-  orden: [ "hero", "demos", "problema", "servicios", "calculadora", "proceso", "paquetes", "testimonios", "faq", "sobre", "contacto", "ctaFinal" ],
+  orden: [ "hero", "contraste", "demos", "comoFunciona", "problema", "servicios", "calculadora", "proceso", "paquetes", "testimonios", "faq", "sobre", "contacto", "ctaFinal" ],
   secciones: {
     menu: {
       activo: true,
@@ -66,6 +67,8 @@ window.SITE_CONFIG = {
       etiqueta: "León, Gto. · Webs y asistentes de IA",
       titulo: "Tu negocio contesta WhatsApp aunque tú estés dormido.",
       subtitulo: "Creamos tu página web y un asistente con inteligencia artificial que responde dudas, cotiza y agenda citas por WhatsApp, las 24 horas.",
+      subtituloMovil: "Página web + asistente con IA que responde, cotiza y agenda por WhatsApp 24/7.",
+      barraMovil: true,
       botonPrincipal: {
         texto: "Pide tu demo gratis",
         mensaje: "prueba"
@@ -239,8 +242,94 @@ window.SITE_CONFIG = {
       pieDemos: "Conversaciones de ejemplo de nuestras demos.",
       abrirDemoTexto: "Abrir esta demo"
     },
-    problema: {
+    contraste: {
       activo: true,
+      etiqueta: "Ejemplo ilustrativo",
+      titulo: "Son las 2:14 a.m. y alguien quiere agendar.",
+      subtitulo: "Mismo cliente, misma pregunta. Solo cambia una cosa.",
+      sin: {
+        boton: "Sin asistente",
+        eventos: [ {
+          hora: "2:14 a.m.",
+          de: "cliente",
+          texto: "Hola, ¿tienen lugar mañana temprano?"
+        }, {
+          hora: "2:15 a.m.",
+          de: "nadie",
+          texto: "Nadie contesta. Todos duermen."
+        }, {
+          hora: "9:40 a.m.",
+          de: "negocio",
+          texto: "¡Buen día! Sí, tenemos a las 10:00."
+        }, {
+          hora: "9:41 a.m.",
+          de: "cliente",
+          texto: "Gracias, ya agendé en otro lado."
+        } ],
+        resultado: {
+          icono: "x",
+          texto: "Cliente perdido"
+        }
+      },
+      con: {
+        boton: "Con asistente",
+        eventos: [ {
+          hora: "2:14 a.m.",
+          de: "cliente",
+          texto: "Hola, ¿tienen lugar mañana temprano?"
+        }, {
+          hora: "2:14 a.m.",
+          de: "negocio",
+          texto: "¡Hola! Sí: 9:00 o 10:30 a.m. ¿Cuál te aparto?",
+          nota: "Responde el asistente, en segundos"
+        }, {
+          hora: "2:15 a.m.",
+          de: "cliente",
+          texto: "9:00 porfa"
+        }, {
+          hora: "2:15 a.m.",
+          de: "negocio",
+          texto: "Listo ✅ Quedó a las 9:00. Te mando la ubicación."
+        } ],
+        resultado: {
+          icono: "calendar-check",
+          texto: "Cita agendada mientras dormías"
+        }
+      },
+      nota: "Ejemplo ilustrativo. El asistente responde solo con la información de tu negocio."
+    },
+    comoFunciona: {
+      activo: true,
+      titulo: "Así trabaja tu asistente",
+      subtitulo: "Del mensaje a la cita, sin que tengas que estar pegado al celular.",
+      pasos: [ {
+        titulo: "Tu cliente escribe",
+        texto: "A cualquier hora, desde tu página o directo a tu WhatsApp.",
+        pantalla: {
+          tipo: "cliente",
+          texto: "Hola, ¿tienen lugar mañana? ¿Cuánto cuesta?",
+          hora: "2:14 a.m."
+        }
+      }, {
+        titulo: "El asistente responde",
+        texto: "Con tus precios, horarios y reglas. Si no sabe algo o es delicado, te pasa la conversación.",
+        pantalla: {
+          tipo: "bot",
+          texto: "¡Hola! Sí, mañana a las 9:00 o 10:30. La consulta es desde $350. ¿Te la aparto?",
+          hora: "2:14 a.m."
+        }
+      }, {
+        titulo: "Te llega la cita",
+        texto: "Te avisa por WhatsApp con los datos del cliente para que solo confirmes.",
+        pantalla: {
+          tipo: "aviso",
+          titulo: "Nueva cita por confirmar",
+          texto: "Laura · mañana 9:00 a.m. · consulta"
+        }
+      } ]
+    },
+    problema: {
+      activo: false,
       titulo: "Cada mensaje sin contestar es un cliente que se va con la competencia.",
       subtitulo: "Tus clientes escriben a cualquier hora y esperan respuesta en minutos, no al día siguiente.",
       columnaHoy: {
@@ -286,6 +375,7 @@ window.SITE_CONFIG = {
         activo: true,
         nombre: "Consultorio dental",
         captura: "./assets/demo-dental.webp",
+        capturaLarga: "./assets/demo-dental-larga.webp",
         color: "#0F7C7A",
         descripcion: "Sitio + asistente que agenda valoraciones, atiende urgencias y responde precios.",
         url: "./demos/consultorio-dental/",
@@ -295,6 +385,7 @@ window.SITE_CONFIG = {
         activo: true,
         nombre: "Restaurante",
         captura: "./assets/demo-restaurante.webp",
+        capturaLarga: "./assets/demo-restaurante-larga.webp",
         color: "#D6006F",
         descripcion: "Menú con carrito que manda el pedido a WhatsApp, promo del día y reservaciones.",
         url: "./demos/restaurante/",
@@ -304,6 +395,7 @@ window.SITE_CONFIG = {
         activo: true,
         nombre: "Taller mecánico",
         captura: "./assets/demo-taller.webp",
+        capturaLarga: "./assets/demo-taller-larga.webp",
         color: "#FF5B14",
         descripcion: "Cotizador en línea, diagnóstico por síntoma y seguimiento de la reparación.",
         url: "./demos/taller-mecanico/",
@@ -313,6 +405,7 @@ window.SITE_CONFIG = {
         activo: true,
         nombre: "Zapatería y calzado",
         captura: "./assets/demo-calzado.webp",
+        capturaLarga: "./assets/demo-calzado-larga.webp",
         color: "#7A3416",
         descripcion: "Catálogo con talla y color, precio de mayoreo automático y pedido desglosado a WhatsApp.",
         url: "./demos/calzado/",
@@ -322,6 +415,7 @@ window.SITE_CONFIG = {
         activo: true,
         nombre: "Estética y barbería",
         captura: "./assets/demo-estetica.webp",
+        capturaLarga: "./assets/demo-estetica-larga.webp",
         color: "#5E2A3F",
         descripcion: "Agenda con estilista, días y horarios reales, paquetes y tarjeta de lealtad.",
         url: "./demos/estetica/",
@@ -331,6 +425,7 @@ window.SITE_CONFIG = {
         activo: true,
         nombre: "Veterinaria",
         captura: "./assets/demo-veterinaria.webp",
+        capturaLarga: "./assets/demo-veterinaria-larga.webp",
         color: "#2747A6",
         descripcion: "Agenda por tipo de mascota, aviso de urgencias honesto y calendario de vacunas con recordatorio.",
         url: "./demos/veterinaria/",

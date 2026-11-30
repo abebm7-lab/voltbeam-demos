@@ -120,9 +120,11 @@
   }));
   const conFotos = Object.values(PLATILLOS).some(p => p.foto);
   const botonMas = (p, extra) => '<button type="button" data-mas="' + p._id + '" class="w-11 h-11 rounded-full bg-acento text-white grid place-items-center active:scale-95 transition ' + (extra || "") + '" aria-label="Agregar ' + e(p.nombre) + '"><i data-lucide="plus" class="w-5 h-5"></i></button>';
+  const platoSVG = clase => '<svg viewBox="0 0 200 150" class="' + (clase || "") + '" aria-hidden="true">' + '<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85">' + '<path class="vapor" d="M70 58c-8-10 8-16 0-26s8-16 0-24"/>' + '<path class="vapor v2" d="M100 52c-8-10 8-16 0-26s8-16 0-24"/>' + '<path class="vapor v3" d="M130 58c-8-10 8-16 0-26s8-16 0-24"/>' + "</g>" + '<ellipse cx="100" cy="122" rx="94" ry="24" fill="rgb(var(--c-texto) / .25)"/>' + '<ellipse cx="100" cy="116" rx="94" ry="24" fill="#fff"/>' + '<ellipse cx="100" cy="114" rx="74" ry="16" fill="rgb(var(--c-superficie))"/>' + [ [ 52, 0 ], [ 100, -6 ], [ 148, 0 ] ].map(([x, dy]) => '<g transform="translate(' + x + " " + (dy + 108) + ')">' + '<path d="M-34 0A34 30 0 0 1 34 0Z" fill="#F2C14E"/>' + '<path d="M-28 -6c6-10 14-14 28-14s22 4 28 14" fill="none" stroke="#C2410C" stroke-width="9" stroke-linecap="round"/>' + '<circle cx="-14" cy="-17" r="3.2" fill="#16A34A"/><circle cx="2" cy="-21" r="3" fill="#fff"/><circle cx="14" cy="-16" r="3.2" fill="#16A34A"/><circle cx="-4" cy="-13" r="2.6" fill="#FFC83D"/>' + '<path d="M-34 0A34 30 0 0 1 34 0" fill="none" stroke="#D9A53A" stroke-width="2"/>' + "</g>").join("") + '<path d="M166 120l18-10a12 12 0 0 1-8 18z" fill="#65A30D"/><path d="M168 119l13-7" stroke="#D9F99D" stroke-width="2"/>' + "</svg>";
+  const picado = () => '<svg class="block w-full h-10" aria-hidden="true" data-mv="caer"><defs><pattern id="picado" width="112" height="40" patternUnits="userSpaceOnUse">' + '<path d="M0 4H112" stroke="rgb(var(--c-texto))" stroke-width="1.5"/>' + '<path d="M6 4h44v24l-5.5 6-5.5-6-5.5 6-5.5-6-5.5 6-5.5-6-5.5 6-5.5-6z" fill="rgb(var(--c-acentoSuave))"/>' + '<path d="M62 4h44v24l-5.5 6-5.5-6-5.5 6-5.5-6-5.5 6-5.5-6-5.5 6-5.5-6z" fill="#fff"/>' + '<g fill="rgb(var(--c-acento))"><circle cx="28" cy="13" r="4"/><path d="M18 20h6v4h-6zM32 20h6v4h-6z"/><circle cx="84" cy="13" r="4"/><path d="M74 20h6v4h-6zM88 20h6v4h-6z"/></g>' + '</pattern></defs><rect width="100%" height="40" fill="url(#picado)"/></svg>';
   const R = {};
   R.avisoDemo = s => '<aside aria-label="Aviso de demostración" class="bg-texto text-white text-sm"><div class="mx-auto max-w-6xl px-2 sm:px-4 flex items-center gap-1">' + '<a href="../../" class="inline-flex items-center justify-center gap-1.5 min-h-11 min-w-11 px-3 opacity-90 hover:opacity-100 shrink-0" aria-label="Volver a VoltBeam"><i data-lucide="arrow-left" class="w-4 h-4"></i></a>' + '<p class="flex-1 truncate opacity-90"><span class="sm:hidden">Demo VoltBeam</span><span class="hidden sm:inline">' + e(s.texto) + "</span></p>" + '<button type="button" data-compartir class="shrink-0 inline-flex items-center gap-1.5 min-h-11 min-w-11 justify-center px-3 font-semibold" aria-label="Compartir esta demo"><i data-lucide="share-2" class="w-4 h-4"></i><span class="hidden sm:inline">Compartir</span></button>' + '<a href="' + e(VB.waUrl(s.numero, s.mensaje)) + '" target="_blank" rel="noopener" data-origen="aviso-demo" class="shrink-0 inline-flex items-center min-h-11 px-3 font-semibold underline underline-offset-4">' + e(s.enlaceTexto) + "</a>" + "</div></aside>";
-  const puntoEstado = (st, claro) => '<span data-estado-punto class="w-2 h-2 rounded-full ' + (st.abierto ? claro ? "bg-[#4ADE80]" : "bg-[#16A34A]" : claro ? "bg-white/60" : "bg-textoSuave/60") + '"></span>';
+  const puntoEstado = (st, claro) => '<span data-estado-punto class="w-2 h-2 rounded-full ' + (st.abierto ? claro ? "bg-[#4ADE80] text-[#4ADE80] mv-pulso" : "bg-[#16A34A] text-[#16A34A] mv-pulso" : claro ? "bg-white/60" : "bg-textoSuave/60") + '"></span>';
   R.menuSuperior = () => {
     const st = estadoAbierto();
     return '<header class="sticky top-0 z-50 bg-fondo/90 backdrop-blur-md border-b border-linea">' + '<nav class="mx-auto max-w-6xl h-16 px-3 sm:px-5 flex items-center gap-3" aria-label="Principal">' + '<a href="#inicio" class="font-extrabold text-2xl tracking-[-0.04em] mr-auto min-h-11 inline-flex items-center px-2">' + e(N.nombre) + "</a>" + '<span id="estado" class="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-textoSuave">' + puntoEstado(st) + "<span data-estado-texto>" + e(st.texto) + "</span></span>" + (activo("menu") ? '<button type="button" data-abrir-carrito class="relative inline-flex items-center gap-2 h-11 pl-3.5 pr-4 rounded-full bg-acento text-white text-sm font-bold"><i data-lucide="shopping-bag" class="w-[18px] h-[18px]"></i>' + e(T.pedido) + '<span data-cuenta class="hidden min-w-5 h-5 px-1 rounded-full bg-acentoSuave text-texto text-xs font-extrabold place-items-center"></span></button>' : "") + "</nav>" + "</header>";
@@ -130,17 +132,17 @@
   R.hero = s => {
     const st = estadoAbierto();
     const favoritos = Object.values(PLATILLOS).filter(p => p.etiqueta === "Favorito").concat(Object.values(PLATILLOS).filter(p => p.etiqueta !== "Favorito")).slice(0, 4);
-    return '<section id="inicio" class="bg-acento text-white px-5 pt-10 pb-16 sm:pt-16 sm:pb-24 overflow-hidden">' + '<div class="mx-auto max-w-6xl grid lg:grid-cols-[1.25fr_.75fr] gap-12 items-center">' + "<div>" + '<p class="inline-flex sm:hidden items-center gap-2 text-sm font-semibold text-white">' + puntoEstado(st, true) + "<span data-estado-texto>" + e(st.texto) + "</span></p>" + '<p class="hidden sm:block font-semibold text-white">' + e(N.tipo) + ", " + e(N.direccion) + "</p>" + '<h1 class="mt-4 font-extrabold text-[3.1rem] leading-[.95] sm:text-[5.5rem] tracking-[-0.045em] max-w-4xl text-balance">' + e(s.titulo) + "</h1>" + '<p class="mt-6 text-lg sm:text-xl text-white max-w-xl leading-relaxed">' + e(s.subtitulo) + "</p>" + '<div class="mt-8 flex flex-col sm:flex-row gap-3">' + (activo("menu") ? '<a href="#menu" class="' + BTN.claro + '"><i data-lucide="utensils" class="w-5 h-5"></i>' + e(s.botonMenu || "Ver el menú") + "</a>" : "") + (activo("reservar") ? '<a href="#reservar" class="' + BTN.contorno + '"><i data-lucide="calendar-days" class="w-5 h-5"></i>' + e(s.botonReservar || "Reservar mesa") + "</a>" : "") + "</div>" + (activo("promos") && promoHoy ? '<div class="mt-12 sm:mt-14 inline-block max-w-md -rotate-2 rounded-2xl bg-acentoSuave text-texto px-5 py-4 shadow-[6px_6px_0_rgb(var(--c-texto))]">' + '<p class="text-sm font-bold">Hoy, ' + VB.DIAS[diaHoy] + "</p>" + '<p class="mt-1 text-xl font-extrabold leading-snug tracking-[-0.02em]">' + e(promoHoy) + "</p>" + "</div>" : "") + "</div>" + (activo("menu") && favoritos.length ? '<aside class="hidden lg:block rounded-[2rem] bg-fondo text-texto p-6 shadow-[10px_10px_0_rgb(var(--c-texto))] rotate-1" aria-label="' + e(T.loMasPedido) + '">' + '<h2 class="text-2xl font-extrabold tracking-[-0.03em]">' + e(T.loMasPedido) + "</h2>" + '<ul class="mt-3 divide-y divide-linea">' + favoritos.map(p => '<li class="py-3 flex items-center gap-3"><div class="flex-1 min-w-0"><p class="font-bold leading-tight">' + e(p.nombre) + '</p><p class="text-sm text-textoSuave">' + mxn(p.precio) + '</p></div><div data-control="' + p._id + '"></div></li>').join("") + "</ul>" + '<a href="#menu" class="mt-3 inline-flex items-center gap-1.5 min-h-11 font-bold text-acento hover:underline underline-offset-4">Ver el menú completo<i data-lucide="arrow-down" class="w-4 h-4"></i></a>' + "</aside>" : "") + "</div>" + "</section>";
+    return '<section id="inicio" class="bg-acento text-white pt-8 sm:pt-16 overflow-hidden">' + '<div class="mx-auto max-w-6xl px-5 pb-8 sm:pb-14 grid lg:grid-cols-[1.25fr_.75fr] gap-12 items-center">' + "<div>" + '<p class="inline-flex sm:hidden items-center gap-2 text-sm font-semibold text-white">' + puntoEstado(st, true) + "<span data-estado-texto>" + e(st.texto) + "</span></p>" + '<p class="hidden sm:block font-semibold text-white">' + e(N.tipo) + ", " + e(N.direccion) + "</p>" + '<h1 class="mt-3 sm:mt-4 font-extrabold text-[2.75rem] leading-[.95] sm:text-[5.5rem] tracking-[-0.045em] max-w-4xl text-balance">' + e(s.titulo) + "</h1>" + '<div class="mt-4 sm:mt-6 flex items-center gap-3">' + '<p class="flex-1 text-base sm:text-xl text-white max-w-xl leading-relaxed">' + e(s.subtitulo) + "</p>" + platoSVG("w-32 sm:w-44 shrink-0 -mr-2 lg:hidden") + "</div>" + '<div class="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-3">' + (activo("menu") ? '<a href="#menu" class="' + BTN.claro + '"><i data-lucide="utensils" class="w-5 h-5"></i>' + e(s.botonMenu || "Ver el menú") + "</a>" : "") + (activo("reservar") ? '<a href="#reservar" class="' + BTN.contorno + '"><i data-lucide="calendar-days" class="w-5 h-5"></i>' + e(s.botonReservar || "Reservar mesa") + "</a>" : "") + "</div>" + (activo("promos") && promoHoy ? '<div class="mt-10 sm:mt-14" data-mv="voltear" style="--mv-dur:.8s"><div class="inline-block max-w-md -rotate-2 rounded-2xl bg-acentoSuave text-texto px-5 py-4 shadow-[6px_6px_0_rgb(var(--c-texto))]">' + '<p class="text-sm font-bold">Hoy, ' + VB.DIAS[diaHoy] + "</p>" + '<p class="mt-1 text-xl font-extrabold leading-snug tracking-[-0.02em]">' + e(promoHoy) + "</p>" + "</div></div>" : "") + "</div>" + (activo("menu") && favoritos.length ? '<div class="relative hidden lg:block">' + platoSVG("absolute -right-8 -top-28 w-44 z-10 rotate-6") + '<aside class="rounded-[2rem] bg-fondo text-texto p-6 shadow-[10px_10px_0_rgb(var(--c-texto))] rotate-1" aria-label="' + e(T.loMasPedido) + '">' + '<h2 class="text-2xl font-extrabold tracking-[-0.03em]">' + e(T.loMasPedido) + "</h2>" + '<ul class="mt-3 divide-y divide-linea">' + favoritos.map(p => '<li class="py-3 flex items-center gap-3"><div class="flex-1 min-w-0"><p class="font-bold leading-tight">' + e(p.nombre) + '</p><p class="text-sm text-textoSuave">' + mxn(p.precio) + '</p></div><div data-control="' + p._id + '"></div></li>').join("") + "</ul>" + '<a href="#menu" class="mt-3 inline-flex items-center gap-1.5 min-h-11 font-bold text-acento hover:underline underline-offset-4">Ver el menú completo<i data-lucide="arrow-down" class="w-4 h-4"></i></a>' + "</aside></div>" : "") + "</div>" + picado() + "</section>";
   };
   R.promos = s => {
     const orden = [ 1, 2, 3, 4, 5, 6, 0 ];
     const porDia = s.porDia || {};
-    return '<section id="promos" class="py-14 sm:py-20"><div class="mx-auto max-w-6xl">' + '<h2 class="px-5 font-extrabold text-[2rem] sm:text-5xl tracking-[-0.035em]">' + e(s.titulo) + "</h2>" + '<ul class="mt-8 px-5 flex gap-3 overflow-x-auto sin-barra snap-x scroll-px-5 pb-2" tabindex="0" aria-label="Promociones de la semana">' + orden.filter(d => porDia[d]).map(d => '<li class="snap-start shrink-0 w-[15.5rem] rounded-2xl p-5 ' + (d === diaHoy ? "bg-acentoSuave" : "bg-superficie") + '">' + '<p class="flex items-center justify-between text-sm font-bold"><span>' + VB.DIAS_CORTOS[d] + "</span>" + (d === diaHoy ? '<span class="rounded-full bg-texto text-white px-2.5 py-0.5 text-xs">Hoy</span>' : "") + "</p>" + '<p class="mt-3 font-semibold leading-snug">' + e(porDia[d]) + "</p>" + "</li>").join("") + "</ul>" + "</div></section>";
+    return '<section id="promos" class="py-14 sm:py-20"><div class="mx-auto max-w-6xl">' + '<h2 class="px-5 font-extrabold text-[2rem] sm:text-5xl tracking-[-0.035em]">' + e(s.titulo) + "</h2>" + '<ul class="mt-8 px-5 flex gap-3 overflow-x-auto sin-barra snap-x scroll-px-5 pb-2" tabindex="0" aria-label="Promociones de la semana" data-mv-hijos="caer" data-mv-paso="80">' + orden.filter(d => porDia[d]).map(d => '<li class="snap-start shrink-0 w-[15.5rem] rounded-2xl p-5 ' + (d === diaHoy ? "bg-acentoSuave" : "bg-superficie") + '">' + '<p class="flex items-center justify-between text-sm font-bold"><span>' + VB.DIAS_CORTOS[d] + "</span>" + (d === diaHoy ? '<span class="rounded-full bg-texto text-white px-2.5 py-0.5 text-xs">Hoy</span>' : "") + "</p>" + '<p class="mt-3 font-semibold leading-snug">' + e(porDia[d]) + "</p>" + "</li>").join("") + "</ul>" + "</div></section>";
   };
   const sinAcentos = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const etiquetasDe = p => [].concat(p.etiquetas || [], p.etiqueta ? [ p.etiqueta ] : []);
   const fila = p => '<li class="py-5 flex gap-4 items-start" data-buscar="' + e(sinAcentos(p.nombre + " " + p.descripcion)) + '" data-etiquetas="' + e(etiquetasDe(p).join(",")) + '">' + (conFotos ? p.foto ? '<img src="' + e(p.foto) + '" alt="" loading="lazy" decoding="async" width="88" height="88" class="w-[88px] h-[88px] rounded-2xl object-cover bg-superficie shrink-0">' : '<span class="w-[88px] h-[88px] rounded-2xl bg-superficie text-textoSuave/60 grid place-items-center shrink-0" aria-hidden="true"><i data-lucide="utensils" class="w-7 h-7"></i></span>' : "") + '<div class="flex-1 min-w-0">' + '<p class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="text-lg font-bold leading-tight">' + e(p.nombre) + "</span>" + (p.etiqueta ? '<span class="rounded-full px-2 py-0.5 text-xs font-bold ' + (ETIQUETA[p.etiqueta] || "bg-superficie") + '">' + e(p.etiqueta) + "</span>" : "") + "</p>" + '<p class="mt-1 text-textoSuave leading-snug">' + e(p.descripcion) + "</p>" + '<p class="mt-2 font-bold">' + mxn(p.precio) + "</p>" + "</div>" + '<div class="shrink-0 pt-1" data-control="' + p._id + '"></div>' + "</li>";
-  R.menu = s => '<section id="menu" class="pb-16 sm:pb-24">' + '<nav class="sticky top-16 z-40 bg-fondo/95 backdrop-blur border-b border-linea" aria-label="Categorías del menú">' + '<div class="mx-auto max-w-6xl px-5 py-2 flex items-center gap-2 overflow-x-auto sin-barra">' + CATS.map((cat, i) => '<a href="#cat-' + slug(cat.nombre) + '" data-tab="cat-' + slug(cat.nombre) + '"' + (i === 0 ? ' aria-current="true"' : "") + ' class="shrink-0 rounded-full px-4 h-11 inline-flex items-center text-[15px] font-semibold border transition ' + (i === 0 ? "bg-texto text-white border-texto" : "border-linea text-textoSuave hover:text-texto") + '">' + e(cat.nombre) + "</a>").join("") + "</div>" + "</nav>" + '<div class="mx-auto max-w-6xl px-5 lg:grid lg:grid-cols-[1fr_340px] lg:gap-12">' + "<div>" + '<div class="pt-10 flex items-end justify-between gap-4"><h2 class="font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.045em] leading-none">' + e(s.titulo) + '</h2><p class="text-sm text-textoSuave text-right">' + e(s.nota || "") + "</p></div>" + (s.buscador !== false || (s.filtros || []).length ? '<div class="mt-6 flex flex-col sm:flex-row gap-3">' + (s.buscador !== false ? '<label class="relative flex-1"><span class="sr-only">Buscar en el menú</span><i data-lucide="search" class="w-5 h-5 absolute left-3.5 top-3.5 text-textoSuave pointer-events-none"></i><input id="buscar-menu" type="search" autocomplete="off" placeholder="' + e(T.buscar) + '" class="' + campo + ' pl-11"></label>' : "") + ((s.filtros || []).length ? '<div class="flex gap-2" role="group" aria-label="Filtrar">' + s.filtros.map(f => '<button type="button" data-filtro="' + e(f) + '" aria-pressed="false" class="inline-flex items-center h-12 px-4 rounded-full border border-textoSuave/40 font-semibold aria-pressed:bg-texto aria-pressed:text-white aria-pressed:border-texto">' + e(f) + "</button>").join("") + "</div>" : "") + "</div>" + '<div id="menu-vacio" class="hidden mt-8 rounded-2xl bg-superficie p-6 text-center" role="status"><p class="font-semibold">' + e(T.sinResultados) + '</p><button type="button" data-limpiar-filtros class="mt-3 inline-flex items-center min-h-11 px-5 rounded-full bg-texto text-white font-bold">' + e(T.quitarFiltros) + "</button></div>" : "") + CATS.map(cat => '<div id="cat-' + slug(cat.nombre) + '" data-cat class="pt-10">' + '<h3 class="text-xl font-extrabold tracking-[-0.02em] pb-3 border-b-2 border-texto">' + e(cat.nombre) + "</h3>" + '<ul class="divide-y divide-linea">' + (cat.platillos || []).map(fila).join("") + "</ul>" + "</div>").join("") + "</div>" + '<aside class="hidden lg:block pt-10" aria-label="' + e(T.tuPedido) + '"><div class="sticky top-36 rounded-3xl border-2 border-texto p-6">' + '<h2 class="text-2xl font-extrabold tracking-[-0.03em]">' + e(T.tuPedido) + "</h2>" + '<ul data-lista-lateral class="mt-3 divide-y divide-linea max-h-[45vh] overflow-y-auto"></ul>' + '<p data-vacio-lateral class="py-6 text-textoSuave">' + e(T.carritoVacio) + "</p>" + '<div class="mt-3 pt-3 border-t border-linea flex items-center justify-between"><span class="text-textoSuave">' + e(T.total) + '</span><span class="text-2xl font-extrabold" data-total>$0</span></div>' + '<button type="button" data-abrir-carrito class="' + BTN.primario + ' w-full mt-4"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(T.continuarPedido) + "</button>" + "</div></aside>" + "</div>" + "</section>";
+  R.menu = s => '<section id="menu" class="pb-16 sm:pb-24">' + '<nav class="sticky top-16 z-40 bg-fondo/95 backdrop-blur border-b border-linea" aria-label="Categorías del menú">' + '<div class="relative mx-auto max-w-6xl px-5 py-1.5 flex items-center gap-1 overflow-x-auto sin-barra" id="tabs-menu">' + CATS.map((cat, i) => '<a href="#cat-' + slug(cat.nombre) + '" data-tab="cat-' + slug(cat.nombre) + '"' + (i === 0 ? ' aria-current="true"' : "") + ' class="shrink-0 rounded-full px-4 h-11 inline-flex items-center text-[15px] font-bold transition-colors ' + (i === 0 ? "text-texto" : "text-textoSuave hover:text-texto") + '">' + e(cat.nombre) + "</a>").join("") + '<span id="tab-indicador" class="absolute left-0 bottom-1 h-[3px] w-[100px] rounded-full bg-acento origin-left pointer-events-none" aria-hidden="true"></span>' + "</div>" + "</nav>" + '<div class="mx-auto max-w-6xl px-5 lg:grid lg:grid-cols-[1fr_340px] lg:gap-12">' + "<div>" + '<div class="pt-10 flex items-end justify-between gap-4"><h2 class="font-extrabold text-[2.6rem] sm:text-6xl tracking-[-0.045em] leading-none">' + e(s.titulo) + '</h2><p class="text-sm text-textoSuave text-right">' + e(s.nota || "") + "</p></div>" + (s.buscador !== false || (s.filtros || []).length ? '<div class="mt-6 flex flex-col sm:flex-row gap-3">' + (s.buscador !== false ? '<label class="relative flex-1"><span class="sr-only">Buscar en el menú</span><i data-lucide="search" class="w-5 h-5 absolute left-3.5 top-3.5 text-textoSuave pointer-events-none"></i><input id="buscar-menu" type="search" autocomplete="off" placeholder="' + e(T.buscar) + '" class="' + campo + ' pl-11"></label>' : "") + ((s.filtros || []).length ? '<div class="flex gap-2" role="group" aria-label="Filtrar">' + s.filtros.map(f => '<button type="button" data-filtro="' + e(f) + '" aria-pressed="false" class="inline-flex items-center h-12 px-4 rounded-full border border-textoSuave/40 font-semibold aria-pressed:bg-texto aria-pressed:text-white aria-pressed:border-texto">' + e(f) + "</button>").join("") + "</div>" : "") + "</div>" + '<div id="menu-vacio" class="hidden mt-8 rounded-2xl bg-superficie p-6 text-center" role="status"><p class="font-semibold">' + e(T.sinResultados) + '</p><button type="button" data-limpiar-filtros class="mt-3 inline-flex items-center min-h-11 px-5 rounded-full bg-texto text-white font-bold">' + e(T.quitarFiltros) + "</button></div>" : "") + CATS.map(cat => '<div id="cat-' + slug(cat.nombre) + '" data-cat class="pt-10">' + '<h3 class="text-xl font-extrabold tracking-[-0.02em] pb-3 border-b-2 border-texto">' + e(cat.nombre) + "</h3>" + '<ul class="divide-y divide-linea" data-mv-hijos="subir" data-mv-paso="55">' + (cat.platillos || []).map(fila).join("") + "</ul>" + "</div>").join("") + "</div>" + '<aside class="hidden lg:block pt-10" aria-label="' + e(T.tuPedido) + '"><div class="sticky top-36 rounded-3xl border-2 border-texto p-6">' + '<h2 class="text-2xl font-extrabold tracking-[-0.03em]">' + e(T.tuPedido) + "</h2>" + '<ul data-lista-lateral class="mt-3 divide-y divide-linea max-h-[45vh] overflow-y-auto"></ul>' + '<p data-vacio-lateral class="py-6 text-textoSuave">' + e(T.carritoVacio) + "</p>" + '<div class="mt-3 pt-3 border-t border-linea flex items-center justify-between"><span class="text-textoSuave">' + e(T.total) + '</span><span class="text-2xl font-extrabold" data-total>$0</span></div>' + '<button type="button" data-abrir-carrito class="' + BTN.primario + ' w-full mt-4"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(T.continuarPedido) + "</button>" + "</div></aside>" + "</div>" + "</section>";
   R.reservar = s => '<section id="reservar" class="px-5 py-16 sm:py-24 bg-superficie"><div class="mx-auto max-w-6xl grid lg:grid-cols-[.9fr_1.1fr] gap-10 items-start">' + "<div>" + '<h2 class="font-extrabold text-[2.4rem] sm:text-6xl tracking-[-0.045em] leading-[.98]">' + e(s.titulo) + "</h2>" + '<p class="mt-4 text-lg text-textoSuave max-w-md">' + e(s.subtitulo) + "</p>" + "</div>" + '<form id="form-reserva" class="rounded-3xl bg-fondo border border-linea p-6 sm:p-8 space-y-6" novalidate>' + '<div role="group" aria-labelledby="lbl-personas"><p id="lbl-personas" class="text-sm font-semibold text-textoSuave">' + e(T.personas) + "</p>" + '<div class="mt-2 flex items-center gap-4"><button type="button" data-personas="-1" class="w-12 h-12 rounded-full border border-textoSuave/40 grid place-items-center" aria-label="Menos personas"><i data-lucide="minus" class="w-5 h-5"></i></button>' + '<output id="personas" class="text-3xl font-extrabold tabular-nums w-10 text-center" aria-live="polite">2</output>' + '<button type="button" data-personas="1" class="w-12 h-12 rounded-full border border-textoSuave/40 grid place-items-center" aria-label="Más personas"><i data-lucide="plus" class="w-5 h-5"></i></button></div></div>' + '<label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.fecha) + '</span><input type="date" name="fecha" required class="mt-2 ' + campo + '"></label>' + '<fieldset><legend class="text-sm font-semibold text-textoSuave">' + e(T.hora) + '</legend><div id="horas-reserva" class="mt-2 flex flex-wrap gap-2"></div></fieldset>' + '<label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.aNombreDe) + '</span><input name="nombre" required autocomplete="name" placeholder="Tu nombre" class="mt-2 ' + campo + '"></label>' + '<label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.algoQueSaber) + '</span><input name="nota" maxlength="120" placeholder="Es cumpleaños, silla para bebé…" class="mt-2 ' + campo + '"></label>' + '<p id="error-reserva" class="hidden text-sm font-semibold text-[#B42318]" role="alert"></p>' + '<button type="submit" class="' + BTN.primario + ' w-full"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(s.boton || "Pedir reservación") + "</button>" + "</form>" + "</div></section>";
   R.ubicacion = s => {
     const orden = [ 1, 2, 3, 4, 5, 6, 0 ];
@@ -297,6 +299,20 @@
     void el.offsetWidth;
     el.classList.add("rebote");
   });
+  const MV = window.VBM || {
+    activo: false,
+    vuela: () => Promise.resolve(),
+    observar() {}
+  };
+  const enPantalla = el => {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
+  };
+  const destinoCarrito = () => [ window.innerWidth >= 1024 ? $("[data-lista-lateral]") && $("[data-lista-lateral]").parentElement.querySelector("h2") : null, $("#barra-carrito"), $("header [data-abrir-carrito]") ].find(enPantalla);
+  const volarYRebotar = origen => MV.vuela(origen, destinoCarrito(), {
+    html: '<span class="grid place-items-center w-10 h-10 rounded-full bg-acentoSuave text-texto font-extrabold text-sm shadow-lg ring-2 ring-white">+1</span>'
+  }).then(rebote);
   const hoja = $("#hoja"), velo = $("#velo"), hojaOp = $("#hoja-opciones");
   const dlg = hoja ? VB.dialogo(hoja, {
     excluir: [ velo ],
@@ -409,10 +425,11 @@
     formOp.addEventListener("submit", ev => {
       ev.preventDefault();
       const r = leerOpciones();
+      const vuelo = volarYRebotar($("#op-agregar"));
       agregar(opId, r.mods, r.extra, opQ);
       dlgOp.cerrar();
       pintar();
-      rebote();
+      vuelo;
       const b = opOrigen && opOrigen.querySelector("[data-elegir]");
       if (b) b.focus({
         preventScroll: true
@@ -428,9 +445,9 @@
       return;
     }
     if (mas) {
+      volarYRebotar(mas);
       agregar(mas.dataset.mas, [], 0, 1);
       pintar();
-      rebote();
       return;
     }
     if (masK) {
@@ -482,6 +499,7 @@
     });
     const vacio = $("#menu-vacio");
     if (vacio) vacio.classList.toggle("hidden", visibles > 0);
+    if (typeof moverIndicador === "function") moverIndicador(document.querySelector("[data-tab][aria-current]:not(.hidden)") || document.querySelector("[data-tab]:not(.hidden)"));
   };
   if (buscador) buscador.addEventListener("input", () => {
     filtrar();
@@ -616,19 +634,31 @@
     });
   }, "las reservaciones");
   const tabs = document.querySelectorAll("[data-tab]");
+  const indicador = $("#tab-indicador");
+  const moverIndicador = t => {
+    if (!indicador || !t) return;
+    indicador.style.transform = "translateX(" + (t.offsetLeft + 12) + "px) scaleX(" + Math.max(.2, (t.offsetWidth - 24) / 100) + ")";
+  };
+  if (tabs.length) {
+    moverIndicador(tabs[0]);
+    if (MV.activo) requestAnimationFrame(() => {
+      indicador.style.transition = "transform .45s cubic-bezier(.34,1.56,.64,1)";
+    });
+    window.addEventListener("resize", () => moverIndicador(document.querySelector("[data-tab][aria-current]")));
+  }
   if (tabs.length && "IntersectionObserver" in window) {
     const marcar = id => tabs.forEach(t => {
       const on = t.dataset.tab === id;
       if (on) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current");
-      t.classList.toggle("bg-texto", on);
-      t.classList.toggle("text-white", on);
-      t.classList.toggle("border-texto", on);
+      t.classList.toggle("text-texto", on);
       t.classList.toggle("text-textoSuave", !on);
-      t.classList.toggle("border-linea", !on);
-      if (on && t.parentElement) t.parentElement.scrollTo({
-        left: Math.max(0, t.offsetLeft - 20),
-        behavior: VB.suave
-      });
+      if (on) {
+        moverIndicador(t);
+        if (t.parentElement) t.parentElement.scrollTo({
+          left: Math.max(0, t.offsetLeft - 20),
+          behavior: VB.suave
+        });
+      }
     });
     const obs = new IntersectionObserver(ents => ents.forEach(en => {
       if (en.isIntersecting) marcar(en.target.id);
@@ -646,6 +676,7 @@
   window.addEventListener("resize", () => document.body.classList.toggle("vb-barra-activa", !!piezas() && window.innerWidth < 1024));
   cargar();
   pintar();
+  MV.observar();
   VB.rastrearClicsWA();
   document.body.classList.add("listo");
   VB.jsonld({
