@@ -1,5 +1,6 @@
 window.SITE_CONFIG = {
   modoDemo: true,
+  movimiento: "completo",
   negocio: {
     nombre: "Clínica Dental Alba",
     nombreCorto: "Dental Alba",
@@ -109,7 +110,8 @@ window.SITE_CONFIG = {
         dias: [ "Hoy", "Mañana", "Esta semana", "Sábado" ],
         turnos: [ "Mañana", "Tarde" ],
         boton: "Pedir cita por WhatsApp",
-        nota: "Te confirmamos la hora exacta por WhatsApp."
+        nota: "Te confirmamos la hora exacta por WhatsApp.",
+        sonrisa: true
       },
       botonUrgencia: "¿Dolor fuerte? Atención el mismo día"
     },

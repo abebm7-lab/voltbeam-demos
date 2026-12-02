@@ -29,6 +29,13 @@
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     [id] { scroll-margin-top: 84px; }
     :focus-visible { outline: 2px solid rgb(var(--c-acento)); outline-offset: 3px; border-radius: 8px; }
+    .sin-barra { scrollbar-width: none; } .sin-barra::-webkit-scrollbar { display: none; }
+    /* Movimiento del consultorio: limpio y clínico, sin rebotes (ver movimiento.js) */
+    :root { --mv-ease: cubic-bezier(.22,1,.36,1); --mv-dur: .55s; --mv-ease-sel: cubic-bezier(.22,1,.36,1); }
+    #sonrisa .endo, #sonrisa .destellos { transform-box: fill-box; transform-origin: center; }
+    #sonrisa .brackets { transition: opacity .4s ease; }
+    /* Las secciones de abajo no se dibujan hasta acercarse: la primera pantalla aparece antes */
+    main > section:not(:first-child) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 
     /* Colores por defecto (config.js los reemplaza al cargar) */
     :root { --c-fondo: 245 248 248; --c-superficie: 255 255 255; --c-linea: 220 230 230; --c-acento: 15 124 122; --c-acentoSuave: 226 241 239; --c-texto: 14 42 46; --c-textoSuave: 85 112 122; }
@@ -94,9 +101,9 @@
       <a class="wa" href="https://wa.me/524761900495?text=Hola%2C%20quiero%20agendar%20una%20cita.">Escribir por WhatsApp al 476 190 0495</a>
   </div>
 
-  <script defer src="./iconos.js"></script>
   <script defer src="./config.js"></script>
   <script defer src="./bot.js"></script>
+  <script defer src="./movimiento.js"></script>
   <script defer src="./app.js"></script>
-</body>
+  </body>
 </html>

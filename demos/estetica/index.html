@@ -32,6 +32,12 @@
     :focus-visible { outline: 2px solid rgb(var(--c-acento)); outline-offset: 3px; border-radius: 8px; }
 
     /* Colores por defecto (config.js los reemplaza al cargar) */
+    .sin-barra { scrollbar-width: none; } .sin-barra::-webkit-scrollbar { display: none; }
+    /* Movimiento del estudio: suave y elegante, fundidos largos (ver movimiento.js) */
+    :root { --mv-ease: cubic-bezier(.22,1,.36,1); --mv-dur: .9s; --mv-trazo: 1.6s; --mv-ease-sel: cubic-bezier(.22,1,.36,1); }
+    html.mv-listo #equipo [data-mv]:not(.mv-in) { --mv-t: perspective(800px) rotateY(-26deg) translateY(10px); }
+    /* Las secciones de abajo no se dibujan hasta acercarse: la primera pantalla aparece antes */
+    main > section:not(:first-child) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
     :root { --c-fondo: 250 246 242; --c-superficie: 255 255 255; --c-linea: 230 218 209; --c-acento: 94 42 63; --c-acentoSuave: 242 227 218; --c-texto: 36 26 30; --c-textoSuave: 107 90 96; }
     /* Esqueleto que se ve mientras carga la página */
     .esq-barra { height: 64px; display: flex; align-items: center; padding: 0 20px; font: 700 18px/1 system-ui, sans-serif; border-bottom: 1px solid rgb(var(--c-linea)); }
@@ -95,9 +101,9 @@
       <a class="wa" href="https://wa.me/524761900495?text=Hola%2C%20quiero%20agendar%20una%20cita.">Escribir por WhatsApp al 476 190 0495</a>
   </div>
 
-  <script defer src="./iconos.js"></script>
   <script defer src="./config.js"></script>
   <script defer src="./bot.js"></script>
+  <script defer src="./movimiento.js"></script>
   <script defer src="./app.js"></script>
-</body>
+  </body>
 </html>

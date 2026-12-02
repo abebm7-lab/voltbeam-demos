@@ -127,6 +127,138 @@
   const etiquetaEjemplo = C.modoDemo ? '<span class="text-xs font-semibold rounded-md bg-fondo border border-linea px-2 py-0.5 text-textoSuave">' + e(T.ejemplo) + "</span>" : "";
   const chip = (nombre, valor, etiqueta, sub, marcado) => '<label class="cursor-pointer"><input type="radio" name="' + nombre + '" value="' + e(valor) + '" class="peer sr-only"' + (marcado ? " checked" : "") + ">" + '<span class="flex flex-col items-center justify-center min-h-11 min-w-[4.5rem] rounded-xl border border-textoSuave/40 bg-superficie px-3.5 py-1.5 text-[15px] font-semibold leading-tight peer-checked:border-acento peer-checked:bg-acento peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-acento transition">' + e(etiqueta) + (sub ? '<span class="text-xs font-medium">' + e(sub) + "</span>" : "") + "</span></label>";
   const chipsTurno = lista => lista.length ? lista.map((t, i) => chip("turno", t.nombre, t.nombre, t.rango, i === 0)).join("") : '<p class="text-sm text-textoSuave">' + e(T.sinTurnos) + "</p>";
+  const MV = window.VBM || {
+    activo: false,
+    completo: false,
+    observar() {},
+    alEntrar(el, fn) {
+      if (el) fn(el);
+    },
+    contar(el, n, o) {
+      if (el) el.textContent = (o && o.formato || String)(n);
+    },
+    barra() {}
+  };
+  const DX = [ 44, 63.5, 83, 102.5, 122, 141.5, 161, 180.5 ];
+  const ARRIBA = [ 18, 12, 8, 6, 6, 8, 12, 18 ], ABAJO = [ 4, 7, 9, 10, 10, 9, 7, 4 ];
+  const diente = (i, abajo) => abajo ? '<rect x="' + DX[i] + '" y="' + (50 + ABAJO[i] - 10) + '" width="18" height="20" rx="6"/>' : '<rect x="' + DX[i] + '" y="' + (8 + ARRIBA[i]) + '" width="18" height="' + (38 - ARRIBA[i]) + '" rx="6"/>';
+  const filas = () => DX.map((_, i) => diente(i, false)).join("") + DX.map((_, i) => diente(i, true)).join("");
+  const estrella = (x, y, r) => '<path d="M' + x + " " + (y - r) + "Q" + x + " " + y + " " + (x + r) + " " + y + "Q" + x + " " + y + " " + x + " " + (y + r) + "Q" + x + " " + y + " " + (x - r) + " " + y + "Q" + x + " " + y + " " + x + " " + (y - r) + 'Z"/>';
+  const sonrisaSVG = () => '<svg id="sonrisa" viewBox="0 0 240 104" class="block w-full max-w-[250px] h-auto mx-auto" aria-hidden="true">' + '<defs><clipPath id="boca"><path d="M30 44Q120 2 210 44Q120 104 30 44Z"/></clipPath></defs>' + '<path d="M14 44Q120 -18 226 44Q120 124 14 44Z" fill="#D9817A"/>' + '<path d="M30 44Q120 2 210 44Q120 104 30 44Z" fill="#5B1E24"/>' + '<g clip-path="url(#boca)">' + '<path d="M24 22Q120 -6 216 22V30Q120 6 24 30Z" fill="#F2A7A0"/>' + '<g class="dientes" fill="#fff" stroke="#DCE6E6" stroke-width="1.2">' + filas() + "</g>" + '<g class="mancha" fill="#E3C98C" opacity="0">' + filas() + "</g>" + '<rect class="brillo" x="0" y="-10" width="22" height="120" fill="#fff" opacity="0" transform="translate(-30 0) skewX(-18)"/>' + '<g class="brackets" opacity="0"><path d="M44 30Q120 24 198 30" stroke="#8C9BA0" stroke-width="2" fill="none"/>' + DX.map(x => '<rect x="' + (x + 5.5) + '" y="' + 26 + '" width="7" height="7" rx="1.5" fill="#8C9BA0"/>').join("") + "</g>" + '<circle class="resina" cx="' + (DX[5] + 9) + '" cy="34" r="4.5" fill="#B38A50" opacity="0"/>' + '<rect class="escaneo" x="0" y="0" width="3" height="104" fill="rgb(var(--c-acento))" opacity="0"/>' + "</g>" + '<circle class="endo" cx="' + (DX[2] + 9) + '" cy="30" r="15" fill="none" stroke="rgb(var(--c-acento))" stroke-width="3" opacity="0"/>' + '<g class="destellos" fill="rgb(var(--c-acento))" opacity="0">' + estrella(210, 14, 9) + estrella(226, 34, 5) + estrella(24, 18, 6) + "</g>" + "</svg>";
+  const efectoDe = t => {
+    t = String(t || "").toLowerCase();
+    if (/limpiez/.test(t)) return "limpieza";
+    if (/blanque/.test(t)) return "blanqueamiento";
+    if (/ortodon|bracket|alinead/.test(t)) return "ortodoncia";
+    if (/resina|curaci/.test(t)) return "resina";
+    if (/endodon|conducto/.test(t)) return "endodoncia";
+    if (/niñ|pediatr/.test(t)) return "infantil";
+    return "valoracion";
+  };
+  const precioDe = t => {
+    const l = S.tratamientos && S.tratamientos.mostrarPrecios && S.tratamientos.lista || [];
+    const x = l.find(y => String(y.nombre).toLowerCase() === String(t).toLowerCase());
+    return x && x.precio ? x.precio : "";
+  };
+  const animar = (el, kf, op) => el && el.animate && MV.activo ? el.animate(kf, Object.assign({
+    duration: 700,
+    easing: "cubic-bezier(.22,1,.36,1)",
+    fill: "forwards"
+  }, op || {})) : null;
+  const sonrisaEfecto = t => {
+    const s = document.getElementById("sonrisa");
+    if (!s) return;
+    const k = efectoDe(t), q = c => s.querySelector("." + c);
+    q("brackets").style.opacity = k === "ortodoncia" ? 1 : 0;
+    [ q("mancha"), q("brillo"), q("resina"), q("escaneo"), q("endo"), q("destellos") ].forEach(x => {
+      x.getAnimations && x.getAnimations().forEach(a => a.cancel());
+    });
+    if (!MV.activo) return;
+    if (k === "ortodoncia") animar(q("brackets"), [ {
+      opacity: 0,
+      transform: "translateY(-6px)"
+    }, {
+      opacity: 1,
+      transform: "none"
+    } ], {
+      duration: 600
+    });
+    if (k === "blanqueamiento") animar(q("mancha"), [ {
+      opacity: .95
+    }, {
+      opacity: .95,
+      offset: .25
+    }, {
+      opacity: 0
+    } ], {
+      duration: 1600,
+      easing: "ease-in-out"
+    });
+    if (k === "limpieza" || k === "infantil") {
+      animar(q("brillo"), [ {
+        opacity: .85,
+        transform: "translate(-30px,0) skewX(-18deg)"
+      }, {
+        opacity: .85,
+        transform: "translate(250px,0) skewX(-18deg)"
+      } ], {
+        duration: 1100,
+        easing: "ease-in-out"
+      });
+      animar(q("destellos"), [ {
+        opacity: 0,
+        transform: "scale(.4)"
+      }, {
+        opacity: 1,
+        transform: "scale(1.1)",
+        offset: .5
+      }, {
+        opacity: 0,
+        transform: "scale(1)"
+      } ], {
+        duration: 1300,
+        delay: 350
+      });
+    }
+    if (k === "resina") animar(q("resina"), [ {
+      opacity: 1
+    }, {
+      opacity: 1,
+      offset: .35
+    }, {
+      opacity: 0
+    } ], {
+      duration: 1500,
+      easing: "ease-in-out"
+    });
+    if (k === "endodoncia") animar(q("endo"), [ {
+      opacity: 0,
+      transform: "scale(1.6)"
+    }, {
+      opacity: 1,
+      transform: "scale(1)",
+      offset: .4
+    }, {
+      opacity: .9,
+      transform: "scale(1)"
+    } ], {
+      duration: 900
+    });
+    if (k === "valoracion") animar(q("escaneo"), [ {
+      opacity: .9,
+      transform: "translateX(30px)"
+    }, {
+      opacity: .9,
+      transform: "translateX(210px)"
+    }, {
+      opacity: 0,
+      transform: "translateX(210px)"
+    } ], {
+      duration: 1400,
+      easing: "ease-in-out"
+    });
+  };
+  const diaTile = (d, i) => !d.fecha ? chip("dia", d.iso, d.etiqueta, d.sub, i === 0) : '<label class="cursor-pointer snap-start shrink-0"><input type="radio" name="dia" value="' + e(d.iso) + '" class="peer sr-only"' + (i === 0 ? " checked" : "") + ">" + '<span class="flex flex-col items-center justify-center w-[4.25rem] h-[4.6rem] rounded-2xl border border-textoSuave/40 bg-superficie leading-tight peer-checked:border-acento peer-checked:bg-acento peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-acento transition">' + '<span class="text-[11px] font-semibold uppercase tracking-wide">' + e(VB.DIAS_CORTOS[d.fecha.getDay()]) + "</span>" + '<span class="text-[1.6rem] font-extrabold tabular-nums">' + d.fecha.getDate() + "</span>" + '<span class="text-[11px] font-medium">' + e(i === 0 && d.etiqueta === "Hoy" ? "Hoy" : d.etiqueta === "Mañana" ? "Mañana" : VB.MESES[d.fecha.getMonth()].slice(0, 3)) + "</span>" + "</span></label>";
   const R = {};
   R.avisoDemo = s => '<aside aria-label="Aviso de demostración" class="bg-texto text-white text-sm">' + '<div class="mx-auto max-w-6xl px-2 sm:px-6 flex items-center gap-1">' + '<a href="../../" class="inline-flex items-center justify-center gap-1.5 min-h-11 min-w-11 px-3 opacity-90 hover:opacity-100 shrink-0" aria-label="Volver a VoltBeam"><i data-lucide="arrow-left" class="w-4 h-4"></i><span class="hidden sm:inline">VoltBeam</span></a>' + '<p class="flex-1 truncate opacity-90"><span class="sm:hidden">Demo VoltBeam</span><span class="hidden sm:inline">' + e(s.texto) + "</span></p>" + '<button type="button" data-compartir class="shrink-0 inline-flex items-center gap-1.5 min-h-11 min-w-11 justify-center px-3 font-semibold" aria-label="Compartir esta demo"><i data-lucide="share-2" class="w-4 h-4"></i><span class="hidden sm:inline">Compartir</span></button>' + '<a href="' + e(VB.waUrl(s.numero, s.mensaje)) + '" target="_blank" rel="noopener" data-origen="aviso-demo" class="shrink-0 inline-flex items-center min-h-11 px-3 font-semibold underline underline-offset-4">' + e(s.enlaceTexto) + "</a>" + "</div>" + "</aside>";
   R.menu = s => {
@@ -137,28 +269,28 @@
     const a = s.agenda || {};
     const st = estadoAhora();
     const turnos = DIAS.length ? turnosDeIso(DIAS[0].iso) : [];
-    return '<section id="inicio" class="px-5 sm:px-8 pt-10 pb-14 sm:pt-16 sm:pb-24">' + '<div class="mx-auto max-w-6xl grid lg:grid-cols-[1.1fr_.9fr] gap-10 lg:gap-14 items-center">' + "<div>" + '<p class="flex flex-wrap items-center gap-x-3 gap-y-2 text-textoSuave font-medium">' + e(N.giro) + " en " + e(N.ciudad) + (st ? '<span class="inline-flex items-center gap-1.5 rounded-full bg-superficie border border-linea px-2.5 py-0.5 text-sm text-texto"><span class="w-2 h-2 rounded-full ' + (st.abierto ? "bg-[#16A34A]" : "bg-textoSuave/60") + '"></span>' + e(st.texto) + "</span>" : "") + "</p>" + '<h1 class="mt-4 text-[2.5rem] leading-[1.05] sm:text-6xl sm:leading-[1.02] font-extrabold tracking-[-0.03em] text-balance">' + e(s.titulo) + "</h1>" + '<p class="mt-5 text-lg sm:text-xl text-textoSuave max-w-xl leading-relaxed">' + e(s.subtitulo) + "</p>" + (s.botonUrgencia ? '<div class="mt-6">' + wa(s.botonUrgencia, M.urgencia, "hero-urgencia", "texto", "siren") + "</div>" : "") + "</div>" + '<form id="agenda" class="rounded-3xl bg-superficie border border-linea p-6 sm:p-8 shadow-[0_30px_60px_-30px_rgb(var(--c-texto)/.25)]" novalidate>' + '<div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-acentoSuave text-acento grid place-items-center"><i data-lucide="calendar-check" class="w-5 h-5"></i></span><h2 class="text-xl font-extrabold">' + e(a.titulo || "Agenda tu cita") + "</h2></div>" + '<label class="block mt-6"><span class="text-sm font-semibold text-textoSuave">' + e(T.tratamiento) + "</span>" + '<div class="relative mt-2"><select name="tratamiento" class="w-full h-12 appearance-none rounded-xl border border-textoSuave/40 bg-fondo px-4 pr-10 text-[16px] font-medium focus:border-acento focus:outline-none focus:ring-2 focus:ring-acento/25">' + (a.tratamientos || [ "Valoración general" ]).map(t => "<option>" + e(t) + "</option>").join("") + '</select><i data-lucide="chevron-down" class="w-5 h-5 absolute right-3 top-3.5 text-textoSuave pointer-events-none"></i></div></label>' + '<fieldset class="mt-5"><legend class="text-sm font-semibold text-textoSuave">' + e(T.dia) + '</legend><div class="mt-2 flex flex-wrap gap-2">' + DIAS.map((d, i) => chip("dia", d.iso, d.etiqueta, d.sub, i === 0)).join("") + "</div></fieldset>" + '<fieldset class="mt-5"><legend class="text-sm font-semibold text-textoSuave">' + e(T.turno) + '</legend><div id="agenda-turnos" class="mt-2 flex flex-wrap gap-2">' + chipsTurno(turnos) + "</div></fieldset>" + '<button type="submit" class="' + BTN.primario + ' w-full mt-7"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(a.boton || "Pedir cita por WhatsApp") + "</button>" + '<p class="mt-3 text-sm text-textoSuave text-center">' + e(a.nota || "") + "</p>" + "</form>" + "</div>" + "</section>";
+    return '<section id="inicio" class="px-5 sm:px-8 pt-7 pb-14 sm:pt-16 sm:pb-24">' + '<div class="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-[1.1fr_.9fr] gap-10 lg:gap-14 items-center">' + "<div>" + '<p class="flex flex-wrap items-center gap-x-3 gap-y-2 text-textoSuave font-medium">' + e(N.giro) + " en " + e(N.ciudad) + (st ? '<span class="inline-flex items-center gap-1.5 rounded-full bg-superficie border border-linea px-2.5 py-0.5 text-sm text-texto"><span class="w-2 h-2 rounded-full ' + (st.abierto ? "bg-[#16A34A]" : "bg-textoSuave/60") + '"></span>' + e(st.texto) + "</span>" : "") + "</p>" + '<h1 class="mt-3 sm:mt-4 text-[2.2rem] leading-[1.05] sm:text-6xl sm:leading-[1.02] font-extrabold tracking-[-0.03em] text-balance">' + e(s.titulo) + "</h1>" + '<p class="mt-3 sm:mt-5 text-base sm:text-xl text-textoSuave max-w-xl leading-relaxed">' + e(s.subtitulo) + "</p>" + (s.botonUrgencia ? '<div class="mt-2 sm:mt-6">' + wa(s.botonUrgencia, M.urgencia, "hero-urgencia", "texto", "siren") + "</div>" : "") + "</div>" + '<form id="agenda" class="min-w-0 rounded-3xl bg-superficie border border-linea p-6 sm:p-8 shadow-[0_30px_60px_-30px_rgb(var(--c-texto)/.25)]" novalidate>' + '<div class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-acentoSuave text-acento grid place-items-center"><i data-lucide="calendar-check" class="w-5 h-5"></i></span><h2 class="text-xl font-extrabold">' + e(a.titulo || "Agenda tu cita") + "</h2></div>" + (a.sonrisa !== false ? '<div class="mt-4 rounded-2xl bg-acentoSuave/60 px-4 pt-3 pb-2">' + sonrisaSVG() + '<p id="sonrisa-pie" class="mt-1 text-center text-sm font-semibold text-texto" aria-live="polite"></p></div>' : "") + '<label class="block mt-6"><span class="text-sm font-semibold text-textoSuave">' + e(T.tratamiento) + "</span>" + '<div class="relative mt-2"><select name="tratamiento" class="w-full h-12 appearance-none rounded-xl border border-textoSuave/40 bg-fondo px-4 pr-10 text-[16px] font-medium focus:border-acento focus:outline-none focus:ring-2 focus:ring-acento/25">' + (a.tratamientos || [ "Valoración general" ]).map(t => "<option>" + e(t) + "</option>").join("") + '</select><i data-lucide="chevron-down" class="w-5 h-5 absolute right-3 top-3.5 text-textoSuave pointer-events-none"></i></div></label>' + '<fieldset class="mt-5 min-w-0"><legend class="text-sm font-semibold text-textoSuave">' + e(T.dia) + '</legend><div class="relative mt-2 -mx-6 px-6 sm:-mx-8 sm:px-8 flex gap-2 overflow-x-auto sin-barra snap-x scroll-px-6 pb-1">' + DIAS.map(diaTile).join("") + "</div></fieldset>" + '<fieldset class="mt-5"><legend class="text-sm font-semibold text-textoSuave">' + e(T.turno) + '</legend><div id="agenda-turnos" class="mt-2 flex flex-wrap gap-2">' + chipsTurno(turnos) + "</div></fieldset>" + '<button type="submit" class="' + BTN.primario + ' w-full mt-7"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(a.boton || "Pedir cita por WhatsApp") + "</button>" + '<p class="mt-3 text-sm text-textoSuave text-center">' + e(a.nota || "") + "</p>" + "</form>" + "</div>" + "</section>";
   };
-  R.confianza = s => '<section class="px-5 sm:px-8"><div class="mx-auto max-w-6xl grid grid-cols-2 lg:grid-cols-4 gap-px bg-linea border border-linea rounded-2xl overflow-hidden">' + (s.puntos || []).map(p => '<div class="bg-superficie p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0"><i data-lucide="' + e(p.icono) + '" class="w-5 h-5 text-acento"></i><span class="text-[15px] font-medium leading-snug break-words">' + e(p.texto) + "</span></div>").join("") + "</div></section>";
-  R.tratamientos = s => wrap("tratamientos", titulo(s.titulo, s.mostrarPrecios ? s.subtitulo : "") + '<ul class="mt-10 grid md:grid-cols-2 gap-x-10 border-t border-linea">' + (s.lista || []).map(t => '<li class="py-5 border-b border-linea flex gap-4">' + '<span class="w-11 h-11 rounded-xl bg-acentoSuave text-acento grid place-items-center shrink-0"><i data-lucide="' + e(t.icono || "sparkles") + '" class="w-[22px] h-[22px]"></i></span>' + '<div class="flex-1 min-w-0">' + '<div class="flex flex-wrap items-baseline justify-between gap-x-3"><h3 class="text-lg font-bold">' + e(t.nombre) + "</h3>" + (s.mostrarPrecios && t.precio ? '<p class="font-bold text-acento">' + e(t.precio) + "</p>" : "") + "</div>" + '<p class="mt-1 text-textoSuave leading-relaxed">' + e(t.descripcion) + "</p>" + '<div class="mt-2 flex flex-wrap gap-x-5">' + '<button type="button" data-agendar="' + e(t.nombre) + '" class="' + BTN.texto + ' text-[15px]"><i data-lucide="calendar-plus" class="w-4 h-4"></i>' + e(T.agendar) + "</button>" + '<a href="' + e(VB.waUrl(NUM, VB.fill(M.tratamiento, {
+  R.confianza = s => '<section class="px-5 sm:px-8"><div class="mx-auto max-w-6xl grid grid-cols-2 lg:grid-cols-4 gap-px bg-linea border border-linea rounded-2xl overflow-hidden" data-mv-hijos="aparecer" data-mv-paso="90">' + (s.puntos || []).map(p => '<div class="bg-superficie p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0"><i data-lucide="' + e(p.icono) + '" class="w-5 h-5 text-acento"></i><span class="text-[15px] font-medium leading-snug break-words">' + e(p.texto) + "</span></div>").join("") + "</div></section>";
+  R.tratamientos = s => wrap("tratamientos", titulo(s.titulo, s.mostrarPrecios ? s.subtitulo : "") + '<ul class="mt-10 grid md:grid-cols-2 gap-x-10 border-t border-linea" data-mv-hijos="subir" data-mv-paso="60">' + (s.lista || []).map(t => '<li class="py-5 border-b border-linea flex gap-4">' + '<span class="w-11 h-11 rounded-xl bg-acentoSuave text-acento grid place-items-center shrink-0"><i data-lucide="' + e(t.icono || "sparkles") + '" class="w-[22px] h-[22px]"></i></span>' + '<div class="flex-1 min-w-0">' + '<div class="flex flex-wrap items-baseline justify-between gap-x-3"><h3 class="text-lg font-bold">' + e(t.nombre) + "</h3>" + (s.mostrarPrecios && t.precio ? '<p class="font-bold text-acento">' + e(t.precio) + "</p>" : "") + "</div>" + '<p class="mt-1 text-textoSuave leading-relaxed">' + e(t.descripcion) + "</p>" + '<div class="mt-2 flex flex-wrap gap-x-5">' + '<button type="button" data-agendar="' + e(t.nombre) + '" class="' + BTN.texto + ' text-[15px]"><i data-lucide="calendar-plus" class="w-4 h-4"></i>' + e(T.agendar) + "</button>" + '<a href="' + e(VB.waUrl(NUM, VB.fill(M.tratamiento, {
     tratamiento: VB.minus(t.nombre)
   }))) + '" target="_blank" rel="noopener" data-origen="tratamiento" class="' + BTN.texto + ' text-[15px] text-textoSuave"><i data-lucide="message-circle" class="w-4 h-4"></i>' + e(T.preguntar) + "</a>" + "</div>" + "</div>" + "</li>").join("") + "</ul>");
   R.financiamiento = s => {
     const lista = s.tratamientos || [];
     if (!lista.length) return "";
     const meses = s.meses || [ 3, 6, 12 ];
-    return wrap("financiamiento", '<div class="grid lg:grid-cols-[1fr_1.1fr] gap-8 lg:gap-14 items-start">' + "<div>" + titulo(s.titulo, s.subtitulo) + '<p class="mt-6 text-sm text-textoSuave max-w-md">' + e(s.nota || "") + "</p></div>" + '<form id="form-msi" class="rounded-3xl bg-superficie border border-linea p-6 sm:p-8" novalidate>' + '<fieldset><legend class="text-sm font-semibold text-textoSuave">' + e(T.tratamiento) + '</legend><div class="mt-2 flex flex-wrap gap-2">' + lista.map((t, i) => chip("msi-trat", String(i), t.nombre, "", i === 0)).join("") + "</div></fieldset>" + '<label class="block mt-5"><span class="text-sm font-semibold text-textoSuave">Monto</span>' + '<div class="relative mt-2"><span class="absolute left-4 top-3 text-textoSuave font-semibold">$</span><input id="msi-monto" type="number" inputmode="numeric" min="100" step="100" value="' + e(lista[0].monto) + '" class="w-full h-12 rounded-xl border border-textoSuave/40 bg-fondo pl-8 pr-4 text-[16px] font-semibold tabular-nums focus:border-acento focus:outline-none focus:ring-2 focus:ring-acento/25"></div></label>' + '<fieldset class="mt-5"><legend class="text-sm font-semibold text-textoSuave">Meses</legend><div class="mt-2 flex flex-wrap gap-2">' + meses.map((m, i) => chip("msi-meses", String(m), m + " meses", "", i === Math.min(1, meses.length - 1))).join("") + "</div></fieldset>" + '<div class="mt-6 rounded-2xl bg-acentoSuave px-5 py-4 flex items-baseline justify-between gap-3" aria-live="polite"><span class="text-textoSuave font-medium text-texto">Pagarías</span><span><span id="msi-mensual" class="text-3xl font-extrabold text-texto tabular-nums">$0</span><span class="text-texto font-semibold"> al mes</span></span></div>' + '<p id="msi-error" class="hidden mt-3 text-sm font-semibold text-[#B42318]" role="alert"></p>' + '<button type="submit" class="' + BTN.primario + ' w-full mt-5"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(s.boton || "Preguntar por WhatsApp") + "</button>" + "</form>" + "</div>", "border-t border-linea");
+    return wrap("financiamiento", '<div class="grid lg:grid-cols-[1fr_1.1fr] gap-8 lg:gap-14 items-start">' + "<div>" + titulo(s.titulo, s.subtitulo) + '<p class="mt-6 text-sm text-textoSuave max-w-md">' + e(s.nota || "") + "</p></div>" + '<form id="form-msi" class="rounded-3xl bg-superficie border border-linea p-6 sm:p-8" novalidate data-mv="escala">' + '<fieldset><legend class="text-sm font-semibold text-textoSuave">' + e(T.tratamiento) + '</legend><div class="mt-2 flex flex-wrap gap-2">' + lista.map((t, i) => chip("msi-trat", String(i), t.nombre, "", i === 0)).join("") + "</div></fieldset>" + '<label class="block mt-5"><span class="text-sm font-semibold text-textoSuave">Monto</span>' + '<div class="relative mt-2"><span class="absolute left-4 top-3 text-textoSuave font-semibold">$</span><input id="msi-monto" type="number" inputmode="numeric" min="100" step="100" value="' + e(lista[0].monto) + '" class="w-full h-12 rounded-xl border border-textoSuave/40 bg-fondo pl-8 pr-4 text-[16px] font-semibold tabular-nums focus:border-acento focus:outline-none focus:ring-2 focus:ring-acento/25"></div></label>' + '<fieldset class="mt-5"><legend class="text-sm font-semibold text-textoSuave">Meses</legend><div class="mt-2 flex flex-wrap gap-2">' + meses.map((m, i) => chip("msi-meses", String(m), m + " meses", "", i === Math.min(1, meses.length - 1))).join("") + "</div></fieldset>" + '<div class="mt-6 rounded-2xl bg-acentoSuave px-5 py-4 flex items-baseline justify-between gap-3" aria-live="polite"><span class="text-textoSuave font-medium text-texto">Pagarías</span><span><span id="msi-mensual" class="inline-block min-w-[7ch] text-right text-3xl font-extrabold text-texto tabular-nums">$0</span><span class="text-texto font-semibold"> al mes</span></span></div>' + '<p id="msi-error" class="hidden mt-3 text-sm font-semibold text-[#B42318]" role="alert"></p>' + '<button type="submit" class="' + BTN.primario + ' w-full mt-5"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(s.boton || "Preguntar por WhatsApp") + "</button>" + "</form>" + "</div>", "border-t border-linea");
   };
   const dientes = (color, mancha) => '<svg viewBox="0 0 600 320" class="w-full h-full" aria-hidden="true" preserveAspectRatio="xMidYMid slice">' + '<rect width="600" height="320" fill="#F3D9D6"/>' + '<path d="M40 120 Q300 20 560 120 L560 0 L40 0Z" fill="#D9817A"/>' + '<path d="M40 210 Q300 310 560 210 L560 320 L40 320Z" fill="#D9817A"/>' + [ [ 70, 118, 62, 92 ], [ 134, 104, 66, 104 ], [ 202, 94, 72, 118 ], [ 276, 90, 76, 124 ], [ 354, 94, 72, 118 ], [ 428, 104, 66, 104 ], [ 496, 118, 62, 92 ] ].map(([x, y, w, h]) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="22" fill="' + color + '" stroke="' + mancha + '" stroke-width="3"/>').join("") + "</svg>";
   R.antesDespues = s => {
     const capa = (img, color, mancha, alt) => img ? '<img src="' + e(img) + '" alt="' + e(alt) + '" loading="lazy" class="absolute inset-0 w-full h-full object-cover">' : '<div class="absolute inset-0">' + dientes(color, mancha) + "</div>";
     const ilustracion = !(s.imagenAntes && s.imagenDespues);
-    return wrap("antes-despues", titulo(s.titulo, s.subtitulo) + '<div class="mt-8 max-w-3xl">' + '<div id="comparador" class="relative aspect-[15/8] rounded-3xl overflow-hidden border border-linea select-none" style="--corte:50%">' + capa(s.imagenDespues, "#FFFFFF", "#E7ECEC", s.etiquetaDespues) + '<div class="absolute inset-0" style="clip-path:inset(0 calc(100% - var(--corte)) 0 0)">' + capa(s.imagenAntes, "#E9D29A", "#C9AE6E", s.etiquetaAntes) + "</div>" + '<div class="absolute inset-y-0 w-1 bg-white shadow-[0_0_0_1px_rgba(0,0,0,.15)] pointer-events-none" style="left:calc(var(--corte) - 2px)"><span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white text-texto shadow-lg grid place-items-center"><i data-lucide="move-horizontal" class="w-5 h-5"></i></span></div>' + '<span class="absolute top-3 left-3 rounded-full bg-texto/80 text-white text-sm font-semibold px-3 py-1">' + e(s.etiquetaAntes || "Antes") + "</span>" + '<span class="absolute top-3 right-3 rounded-full bg-texto/80 text-white text-sm font-semibold px-3 py-1">' + e(s.etiquetaDespues || "Después") + "</span>" + (ilustracion ? '<span class="absolute bottom-3 left-3 rounded-md bg-white/90 text-texto text-xs font-semibold px-2 py-1">' + e(s.aviso || "Ilustración") + "</span>" : "") + '<input type="range" min="0" max="100" value="50" aria-label="Comparar antes y después" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize">' + "</div>" + "</div>");
+    return wrap("antes-despues", titulo(s.titulo, s.subtitulo) + '<div class="mt-8 max-w-3xl">' + '<div id="comparador" class="relative aspect-[15/8] rounded-3xl overflow-hidden border border-linea select-none" style="--corte:50%">' + capa(s.imagenDespues, "#FFFFFF", "#E7ECEC", s.etiquetaDespues) + '<div data-antes class="absolute inset-0 overflow-hidden will-change-transform" style="transform:translateX(-50%)"><div data-antes-in class="absolute inset-0 will-change-transform" style="transform:translateX(50%)">' + capa(s.imagenAntes, "#E9D29A", "#C9AE6E", s.etiquetaAntes) + "</div></div>" + '<div data-divisor class="absolute inset-0 pointer-events-none will-change-transform" style="transform:translateX(50%)"><div class="absolute inset-y-0 left-0 w-1 -ml-0.5 bg-white shadow-[0_0_0_1px_rgba(0,0,0,.15)]"><span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white text-texto shadow-lg grid place-items-center"><i data-lucide="move-horizontal" class="w-5 h-5"></i></span></div></div>' + '<span class="absolute top-3 left-3 rounded-full bg-texto/80 text-white text-sm font-semibold px-3 py-1">' + e(s.etiquetaAntes || "Antes") + "</span>" + '<span class="absolute top-3 right-3 rounded-full bg-texto/80 text-white text-sm font-semibold px-3 py-1">' + e(s.etiquetaDespues || "Después") + "</span>" + (ilustracion ? '<span class="absolute bottom-3 left-3 rounded-md bg-white/90 text-texto text-xs font-semibold px-2 py-1">' + e(s.aviso || "Ilustración") + "</span>" : "") + '<input type="range" min="0" max="100" value="50" aria-label="Comparar antes y después" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize">' + "</div>" + "</div>");
   };
-  R.porque = s => wrap("porque", titulo(s.titulo) + '<div class="mt-10 grid md:grid-cols-3 gap-8">' + (s.lista || []).map(p => '<div class="border-l-[3px] border-acento pl-5">' + '<h3 class="text-lg font-bold">' + e(p.titulo) + "</h3>" + '<p class="mt-2 text-textoSuave leading-relaxed">' + e(p.texto) + "</p>" + "</div>").join("") + "</div>", "bg-superficie border-y border-linea");
+  R.porque = s => wrap("porque", titulo(s.titulo) + '<div class="mt-10 grid md:grid-cols-3 gap-8" data-mv-hijos="izq" data-mv-paso="110">' + (s.lista || []).map(p => '<div class="border-l-[3px] border-acento pl-5">' + '<h3 class="text-lg font-bold">' + e(p.titulo) + "</h3>" + '<p class="mt-2 text-textoSuave leading-relaxed">' + e(p.texto) + "</p>" + "</div>").join("") + "</div>", "bg-superficie border-y border-linea");
   R.doctora = s => wrap("doctora", '<div class="grid md:grid-cols-[.7fr_1.3fr] gap-8 md:gap-14 items-center">' + (s.foto ? '<img src="' + e(s.foto) + '" alt="' + e(s.nombre) + '" class="w-full max-w-sm aspect-[4/5] object-cover rounded-3xl">' : '<div class="relative w-full max-w-sm aspect-[5/4] md:aspect-[4/5] rounded-3xl bg-acentoSuave overflow-hidden" aria-hidden="true">' + '<svg viewBox="0 0 200 200" class="absolute inset-0 m-auto w-1/2 h-1/2 text-acento" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M100 46c-14-14-58-18-62 22-3 30 10 44 14 70 4 26 10 40 20 40 12 0 10-36 28-36s16 36 28 36c10 0 16-14 20-40 4-26 17-40 14-70-4-40-48-36-62-22z"/><path d="M78 70c8 4 16 4 22 0" opacity=".5"/></svg>' + (C.modoDemo ? '<p class="absolute inset-x-4 bottom-4 text-center text-sm font-semibold text-texto">' + e(T.fotoEjemplo) + "</p>" : "") + "</div>") + "<div>" + '<p class="text-textoSuave font-medium">' + e(s.titulo) + "</p>" + '<div class="mt-2 flex flex-wrap items-center gap-3"><h2 class="text-[2rem] sm:text-[2.6rem] font-extrabold tracking-[-0.02em] leading-tight">' + e(s.nombre) + "</h2>" + etiquetaEjemplo + "</div>" + '<p class="mt-1 text-acento font-semibold">' + e(s.especialidad) + "</p>" + (s.cedula ? '<p class="mt-1 text-sm text-textoSuave">' + e(s.cedula) + "</p>" : "") + '<p class="mt-5 text-lg text-textoSuave leading-relaxed max-w-xl">' + e(s.texto) + "</p>" + '<ul class="mt-6 space-y-2.5">' + (s.puntos || []).map(p => '<li class="flex gap-2.5"><i data-lucide="check" class="w-5 h-5 text-acento"></i>' + e(p) + "</li>").join("") + "</ul>" + "</div>" + "</div>");
-  R.proceso = s => wrap("proceso", titulo(s.titulo) + '<ol class="mt-10 grid md:grid-cols-3 gap-4">' + (s.pasos || []).map((p, i) => '<li class="rounded-2xl bg-superficie border border-linea p-6">' + '<span class="w-9 h-9 rounded-full bg-acento text-white font-bold grid place-items-center">' + (i + 1) + "</span>" + '<h3 class="mt-4 text-lg font-bold">' + e(p.titulo) + "</h3>" + '<p class="mt-1.5 text-textoSuave leading-relaxed">' + e(p.texto) + "</p>" + "</li>").join("") + "</ol>" + '<div class="mt-8"><button type="button" data-abrir-bot class="' + BTN.secundario + ' w-full sm:w-auto"><i data-lucide="bot" class="w-5 h-5 text-acento"></i>' + e(T.probarAsistente) + "</button></div>");
-  R.testimonios = s => wrap("testimonios", titulo(s.titulo) + '<div class="mt-10 grid md:grid-cols-3 gap-4">' + (s.lista || []).map(t => '<figure class="rounded-2xl bg-superficie border border-linea p-6 flex flex-col">' + '<div class="flex items-center justify-between"><span class="flex gap-0.5 text-[#B7791F]" role="img" aria-label="5 de 5 estrellas">' + '<i data-lucide="star" class="w-4 h-4 fill-current"></i>'.repeat(5) + "</span>" + etiquetaEjemplo + "</div>" + '<blockquote class="mt-4 leading-relaxed flex-1">' + e(t.texto) + "</blockquote>" + '<figcaption class="mt-5 text-sm"><span class="font-bold">' + e(t.nombre) + '</span><span class="text-textoSuave">, ' + e(t.detalle) + "</span></figcaption>" + "</figure>").join("") + "</div>", "bg-superficie border-y border-linea");
+  R.proceso = s => wrap("proceso", titulo(s.titulo) + '<ol class="mt-10 grid md:grid-cols-3 gap-4" data-mv-hijos="subir" data-mv-paso="110">' + (s.pasos || []).map((p, i) => '<li class="rounded-2xl bg-superficie border border-linea p-6">' + '<span class="w-9 h-9 rounded-full bg-acento text-white font-bold grid place-items-center">' + (i + 1) + "</span>" + '<h3 class="mt-4 text-lg font-bold">' + e(p.titulo) + "</h3>" + '<p class="mt-1.5 text-textoSuave leading-relaxed">' + e(p.texto) + "</p>" + "</li>").join("") + "</ol>" + '<div class="mt-8"><button type="button" data-abrir-bot class="' + BTN.secundario + ' w-full sm:w-auto"><i data-lucide="bot" class="w-5 h-5 text-acento"></i>' + e(T.probarAsistente) + "</button></div>");
+  R.testimonios = s => wrap("testimonios", titulo(s.titulo) + '<div class="mt-10 grid md:grid-cols-3 gap-4" data-mv-hijos="escala" data-mv-paso="100">' + (s.lista || []).map(t => '<figure class="rounded-2xl bg-superficie border border-linea p-6 flex flex-col">' + '<div class="flex items-center justify-between"><span class="flex gap-0.5 text-[#B7791F]" role="img" aria-label="5 de 5 estrellas">' + '<i data-lucide="star" class="w-4 h-4 fill-current"></i>'.repeat(5) + "</span>" + etiquetaEjemplo + "</div>" + '<blockquote class="mt-4 leading-relaxed flex-1">' + e(t.texto) + "</blockquote>" + '<figcaption class="mt-5 text-sm"><span class="font-bold">' + e(t.nombre) + '</span><span class="text-textoSuave">, ' + e(t.detalle) + "</span></figcaption>" + "</figure>").join("") + "</div>", "bg-superficie border-y border-linea");
   R.faq = s => wrap("faq", titulo(s.titulo) + '<div class="mt-8 max-w-3xl divide-y divide-linea border-y border-linea">' + (s.lista || []).map(f => '<details class="group">' + '<summary class="flex items-center justify-between gap-4 min-h-14 py-3 cursor-pointer list-none text-lg font-semibold">' + e(f.pregunta) + '<i data-lucide="plus" class="w-5 h-5 text-acento transition-transform group-open:rotate-45"></i></summary>' + '<p class="pb-5 text-textoSuave leading-relaxed">' + e(f.respuesta) + "</p>" + "</details>").join("") + "</div>");
   R.ubicacion = s => wrap("ubicacion", '<div class="rounded-3xl bg-superficie border border-linea p-6 sm:p-10 grid md:grid-cols-2 gap-8">' + "<div>" + titulo(s.titulo) + '<p class="mt-4 flex gap-3 text-lg"><i data-lucide="map-pin" class="w-5 h-5 text-acento mt-1"></i>' + e(N.direccion) + "</p>" + "</div>" + "<div>" + '<dl class="divide-y divide-linea border-y border-linea">' + (N.horario || []).map(h => '<div class="flex justify-between gap-4 py-3"><dt class="font-medium">' + e(h.dias) + '</dt><dd class="text-textoSuave text-right">' + e(h.horas) + "</dd></div>").join("") + "</dl>" + '<div class="mt-6 flex flex-col sm:flex-row flex-wrap gap-3">' + '<a href="' + e(N.mapsUrl) + '" target="_blank" rel="noopener" class="' + BTN.secundario + '"><i data-lucide="navigation" class="w-5 h-5 text-acento"></i>' + e(s.botonMaps || "Cómo llegar") + "</a>" + wa(T.escribir, M.general, "ubicacion", "secundario") + (C.contacto.telefono ? '<a href="tel:' + e(C.contacto.telefono) + '" class="' + BTN.secundario + '"><i data-lucide="phone" class="w-5 h-5 text-acento"></i>' + e(T.llamar) + "</a>" : "") + "</div>" + "</div>" + "</div>");
   R.ctaFinal = s => '<section class="px-5 sm:px-8 pb-16 sm:pb-24"><div class="mx-auto max-w-6xl rounded-3xl bg-acento text-white px-6 py-12 sm:p-16">' + '<h2 class="text-[2rem] leading-[1.1] sm:text-5xl font-extrabold tracking-[-0.02em] max-w-2xl text-balance">' + e(s.titulo) + "</h2>" + '<p class="mt-4 text-lg">' + e(s.subtitulo) + "</p>" + '<a href="' + e(VB.waUrl(NUM, M.general)) + '" target="_blank" rel="noopener" data-origen="cta-final" class="mt-8 inline-flex items-center justify-center gap-2.5 h-14 px-7 rounded-2xl bg-white text-acento font-bold hover:bg-white/90 active:scale-[.98] transition w-full sm:w-auto"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(s.boton) + "</a>" + "</div></section>";
@@ -168,6 +300,7 @@
   html += activo("menu") ? VB.seguro(() => R.menu(S.menu), "el menú") : "";
   html += "<main>" + VB.secciones(C.orden, R, S) + "</main>";
   html += VB.seguro(R.footer, "el pie de página");
+  if (activo("hero") && window.VBM && S.hero.barraMovil !== false) html += '<div id="barra-movil" class="mv-barra lg:hidden fixed z-[55] inset-x-0 bottom-0 px-4 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] bg-fondo/90 backdrop-blur border-t border-linea" aria-hidden="true"><a href="#agenda" class="' + BTN.primario + ' w-full"><i data-lucide="calendar-check" class="w-5 h-5"></i>' + e(S.menu && S.menu.boton || "Agendar cita") + "</a></div>";
   document.getElementById("app").innerHTML = html;
   const fm = document.getElementById("form-msi");
   if (fm) VB.seguro(() => {
@@ -183,10 +316,21 @@
         monto: Math.max(0, Number(monto.value) || 0)
       };
     };
+    let msiVisto = !MV.activo;
     const calcular = () => {
-      const r = leer();
-      document.getElementById("msi-mensual").textContent = mxn(r.monto / r.m);
+      const r = leer(), el = document.getElementById("msi-mensual");
+      if (msiVisto) MV.contar(el, r.monto / r.m, {
+        formato: mxn,
+        ms: 380
+      }); else {
+        el.textContent = "$0";
+        el.__mvValor = 0;
+      }
     };
+    MV.alEntrar(document.getElementById("msi-mensual"), () => {
+      msiVisto = true;
+      calcular();
+    }, .6);
     fm.addEventListener("change", ev => {
       if (ev.target.name === "msi-trat") monto.value = cfg.tratamientos[Number(ev.target.value)].monto;
       calcular();
@@ -217,16 +361,64 @@
     calcular();
   }, "los meses sin intereses");
   const comp = document.getElementById("comparador");
-  if (comp) comp.querySelector("input").addEventListener("input", ev => {
-    comp.style.setProperty("--corte", ev.target.value + "%");
-    VB.trackUnaVez("antes_despues", {});
-  });
+  if (comp) VB.seguro(() => {
+    const antes = comp.querySelector("[data-antes]"), dentro = comp.querySelector("[data-antes-in]"), div = comp.querySelector("[data-divisor]"), rango = comp.querySelector("input");
+    const corte = c => {
+      antes.style.transform = "translateX(" + (c - 100) + "%)";
+      dentro.style.transform = "translateX(" + (100 - c) + "%)";
+      div.style.transform = "translateX(" + c + "%)";
+    };
+    let tocado = false;
+    rango.addEventListener("input", () => {
+      tocado = true;
+      corte(Number(rango.value));
+      VB.trackUnaVez("antes_despues", {});
+    });
+    MV.alEntrar(comp, () => {
+      if (!MV.completo) return;
+      const t0 = performance.now(), ms = 1800, pasos = [ 50, 24, 76, 50 ];
+      const tick = t => {
+        if (tocado) return;
+        const p = Math.min(1, (t - t0) / ms), seg = Math.min(2, Math.floor(p * 3)), k = p * 3 - seg, ease = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        corte(pasos[seg] + (pasos[seg + 1] - pasos[seg]) * ease);
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, .6);
+  }, "el antes y después");
   const agenda = document.getElementById("agenda");
   if (agenda) VB.seguro(() => {
+    const pie = document.getElementById("sonrisa-pie");
+    const verTratamiento = t => {
+      sonrisaEfecto(t);
+      if (pie) {
+        const pr = precioDe(t);
+        pie.textContent = t + (pr ? " · " + pr : "");
+      }
+    };
     agenda.addEventListener("change", ev => {
+      if (ev.target.name === "tratamiento") {
+        verTratamiento(ev.target.value);
+        return;
+      }
       if (ev.target.name !== "dia") return;
-      document.getElementById("agenda-turnos").innerHTML = chipsTurno(turnosDeIso(ev.target.value));
+      const caja = document.getElementById("agenda-turnos");
+      caja.innerHTML = chipsTurno(turnosDeIso(ev.target.value));
+      if (MV.activo) [ ...caja.children ].forEach((c, i) => c.animate && c.animate([ {
+        opacity: 0,
+        transform: "translateY(6px)"
+      }, {
+        opacity: 1,
+        transform: "none"
+      } ], {
+        duration: 320,
+        delay: i * 60,
+        easing: "cubic-bezier(.22,1,.36,1)",
+        fill: "backwards"
+      }));
     });
+    verTratamiento(agenda.querySelector("[name=tratamiento]").value);
+    if (document.getElementById("sonrisa")) MV.alEntrar(document.getElementById("sonrisa"), () => sonrisaEfecto(agenda.querySelector("[name=tratamiento]").value), .5);
     agenda.addEventListener("submit", ev => {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(agenda).entries());
@@ -259,6 +451,9 @@
       sel.insertBefore(op, sel.options[sel.options.length - 1] || null);
     }
     sel.value = op.value;
+    sel.dispatchEvent(new Event("change", {
+      bubbles: true
+    }));
     agenda.scrollIntoView({
       behavior: VB.suave,
       block: "start"
@@ -267,6 +462,13 @@
       preventScroll: true
     }), VB.reduceMotion ? 0 : 400);
   });
+  const barraMovil = document.getElementById("barra-movil");
+  if (barraMovil) MV.barra(barraMovil, {
+    despuesDe: document.getElementById("inicio"),
+    ocultarEn: [ document.getElementById("ubicacion"), document.querySelector("footer") ],
+    alCambiar: v => document.body.classList.toggle("vb-barra-activa", v && window.innerWidth < 1024)
+  });
+  MV.observar();
   VB.rastrearClicsWA();
   VB.activarMenuMovil();
   VB.icons();
