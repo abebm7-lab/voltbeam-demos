@@ -1,5 +1,6 @@
 window.SITE_CONFIG = {
   modoDemo: true,
+  movimiento: "completo",
   negocio: {
     nombre: "Clínica Veterinaria Nogal",
     nombreCorto: "Vet Nogal",

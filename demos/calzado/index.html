@@ -40,6 +40,10 @@
     @keyframes rebote { 40% { transform: scale(1.35); } }
     @media (prefers-reduced-motion: reduce) { .hoja, .velo { transition: none; } .rebote { animation: none; } }
 
+    /* Movimiento artesanal: curva firme, sin rebote; las costuras se cosen despacio */
+    :root { --mv-ease: cubic-bezier(.3,.7,.2,1); --mv-dur: .7s; --mv-trazo: 1.8s; }
+    main > section:not(:first-child) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
     /* Colores por defecto (config.js los reemplaza al cargar) */
     :root { --c-fondo: 247 242 234; --c-superficie: 238 229 216; --c-linea: 217 203 184; --c-acento: 122 52 22; --c-acentoSuave: 217 180 138; --c-mayoreo: 46 91 78; --c-texto: 35 26 21; --c-textoSuave: 102 87 75; }
     /* Esqueleto que se ve mientras carga la página */
@@ -104,9 +108,9 @@
       <a class="wa" href="https://wa.me/524761900495?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20Calzado%20Arroyo.">Escribir por WhatsApp al 476 190 0495</a>
   </div>
 
-  <script defer src="./iconos.js"></script>
   <script defer src="./config.js"></script>
   <script defer src="./bot.js"></script>
+  <script defer src="./movimiento.js"></script>
   <script defer src="./app.js"></script>
-</body>
+  </body>
 </html>

@@ -1,5 +1,6 @@
 window.SITE_CONFIG = {
   modoDemo: true,
+  movimiento: "completo",
   negocio: {
     nombre: "Calzado Arroyo",
     lema: "Calzado de León, directo del taller.",

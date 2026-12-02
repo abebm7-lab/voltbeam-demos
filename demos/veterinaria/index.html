@@ -32,6 +32,11 @@
     :focus-visible { outline: 2px solid rgb(var(--c-acento)); outline-offset: 3px; border-radius: 8px; }
 
     /* Colores por defecto (config.js los reemplaza al cargar) */
+    /* Movimiento cálido: rebote corto. La mascota de la agenda se asoma desde atrás de la tarjeta */
+    :root { --mv-ease: cubic-bezier(.34,1.4,.64,1); --mv-dur: .55s; --mv-ease-sel: cubic-bezier(.34,1.6,.64,1); }
+    html.mv-listo #agenda-ilustra { transition: transform .6s cubic-bezier(.34,1.4,.64,1); }
+    html.mv-listo #agenda-ilustra:not(.mv-in) { transform: translateY(100%); }
+    main > section:not(:first-child) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
     :root { --c-fondo: 255 251 243; --c-superficie: 255 255 255; --c-linea: 234 223 201; --c-acento: 39 71 166; --c-acentoSuave: 255 224 138; --c-texto: 27 34 56; --c-textoSuave: 90 97 120; }
     /* Esqueleto que se ve mientras carga la página */
     .esq-barra { height: 64px; display: flex; align-items: center; padding: 0 20px; font: 700 18px/1 system-ui, sans-serif; border-bottom: 1px solid rgb(var(--c-linea)); }
@@ -95,9 +100,9 @@
       <a class="wa" href="https://wa.me/524761900495?text=Hola%2C%20quiero%20agendar%20una%20cita%20para%20mi%20mascota.">Escribir por WhatsApp al 476 190 0495</a>
   </div>
 
-  <script defer src="./iconos.js"></script>
   <script defer src="./config.js"></script>
   <script defer src="./bot.js"></script>
+  <script defer src="./movimiento.js"></script>
   <script defer src="./app.js"></script>
-</body>
+  </body>
 </html>
