@@ -68,7 +68,7 @@ window.SITE_CONFIG = {
     metaPixelId: "",
     googleAnalyticsId: ""
   },
-  orden: [ "hero", "confianza", "tratamientos", "financiamiento", "porque", "antesDespues", "doctora", "proceso", "testimonios", "faq", "ubicacion", "ctaFinal" ],
+  orden: [ "hero", "necesidad", "confianza", "tratamientos", "financiamiento", "porque", "antesDespues", "doctora", "proceso", "testimonios", "faq", "ubicacion", "ctaFinal" ],
   secciones: {
     avisoDemo: {
       numero: "524761900495",
@@ -113,7 +113,110 @@ window.SITE_CONFIG = {
         nota: "Te confirmamos la hora exacta por WhatsApp.",
         sonrisa: true
       },
-      botonUrgencia: "¿Dolor fuerte? Atención el mismo día"
+      botonUrgencia: "¿Dolor fuerte? Atención el mismo día",
+      botonNecesidad: "¿Qué necesitas?",
+      sellos: [ {
+        icono: "receipt-text",
+        texto: "Presupuesto antes de empezar"
+      }, {
+        icono: "bell",
+        texto: "Recordatorio por WhatsApp"
+      } ]
+    },
+    necesidad: {
+      activo: true,
+      etiqueta: "Te orientamos",
+      titulo: "¿Qué necesitas?",
+      subtitulo: "Elige lo que más se parece a tu caso y te decimos qué cita pedir.",
+      nota: "Orientación general, no es un diagnóstico. En tu valoración te confirmamos el tratamiento y el costo.",
+      avisoUrgencia: "Si tienes fiebre alta o la inflamación te dificulta respirar o tragar, acude de inmediato a urgencias de un hospital.",
+      botonUrgente: "Escribir ahora",
+      botonAgendar: "Agendar esta cita",
+      botonPreguntar: "Preguntar por WhatsApp",
+      mensaje: "Hola, quiero agendar {tratamiento}. Mi caso: {caso}.",
+      mensajeUrgente: "Hola, tengo una urgencia dental ({caso}) y necesito cita hoy.",
+      opciones: [ {
+        texto: "Me duele",
+        sub: "Dolor, golpe o inflamación",
+        icono: "siren",
+        urgente: true,
+        pregunta: "¿Cómo es?",
+        opciones: [ {
+          texto: "Dolor fuerte que no se quita",
+          tratamiento: "Valoración de urgencia",
+          urgente: true,
+          porque: "Te damos prioridad el mismo día. Escríbenos y te decimos a qué hora venir."
+        }, {
+          texto: "Se me rompió un diente",
+          tratamiento: "Valoración de urgencia",
+          urgente: true,
+          porque: "Guarda el pedazo si lo tienes y escríbenos: lo vemos hoy."
+        }, {
+          texto: "Inflamación en la encía o cara",
+          tratamiento: "Valoración de urgencia",
+          urgente: true,
+          porque: "La inflamación necesita revisión pronto. Escríbenos y te damos lugar."
+        }, {
+          texto: "Molestia con frío o dulce",
+          tratamiento: "Resinas",
+          porque: "Suele ser una caries pequeña o desgaste. En la valoración lo confirmamos y, si hace falta, se cura con resina."
+        } ]
+      }, {
+        texto: "Limpieza o revisión",
+        sub: "Chequeo de rutina",
+        icono: "sparkles",
+        pregunta: "¿Cuándo fue tu última limpieza?",
+        opciones: [ {
+          texto: "Hace menos de 6 meses",
+          tratamiento: "Valoración general",
+          porque: "Una revisión rápida para confirmar que todo sigue bien."
+        }, {
+          texto: "Hace más de 6 meses",
+          tratamiento: "Limpieza dental",
+          porque: "Retiramos sarro y pulimos. Se recomienda cada 6 meses."
+        }, {
+          texto: "No me acuerdo",
+          tratamiento: "Limpieza dental",
+          porque: "Empezamos con limpieza y revisión completa."
+        } ]
+      }, {
+        texto: "Mejorar mi sonrisa",
+        sub: "Color, forma o alineación",
+        icono: "smile",
+        pregunta: "¿Qué te gustaría cambiar?",
+        opciones: [ {
+          texto: "El color (más blanco)",
+          tratamiento: "Blanqueamiento",
+          porque: "Varios tonos más claro en una sesión, después de revisar que tus dientes estén sanos."
+        }, {
+          texto: "Dientes chuecos",
+          tratamiento: "Ortodoncia",
+          porque: "Brackets o alineadores; en la valoración vemos cuál te conviene y el plan de pagos."
+        }, {
+          texto: "Una mancha o desgaste",
+          tratamiento: "Resinas",
+          porque: "Resinas del color de tu diente para corregir forma y manchas."
+        } ]
+      }, {
+        texto: "Para mi hijo o hija",
+        sub: "Primera visita o revisión",
+        icono: "baby",
+        pregunta: "¿Qué edad tiene?",
+        opciones: [ {
+          texto: "Menos de 6 años",
+          tratamiento: "Odontopediatría",
+          porque: "Primera visita tranquila, sin prisas, para que se acostumbre."
+        }, {
+          texto: "De 6 a 12 años",
+          tratamiento: "Odontopediatría",
+          porque: "Revisión, limpieza y selladores si hacen falta."
+        }, {
+          texto: "Tiene dolor",
+          tratamiento: "Valoración de urgencia",
+          urgente: true,
+          porque: "Escríbenos y le damos prioridad el mismo día."
+        } ]
+      } ]
     },
     confianza: {
       activo: true,
@@ -239,7 +342,7 @@ window.SITE_CONFIG = {
       } ]
     },
     testimonios: {
-      activo: true,
+      activo: false,
       titulo: "Pacientes contentos",
       lista: [ {
         nombre: "Paciente de ejemplo",
