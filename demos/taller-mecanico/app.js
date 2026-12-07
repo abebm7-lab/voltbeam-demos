@@ -51,7 +51,16 @@
     escribir: "Escríbenos por WhatsApp",
     llamar: "Llamar",
     domingo: "Domingo",
-    pedirGrua: "Pedir grúa"
+    pedirGrua: "Pedir grúa",
+    tuVehiculo: "Tu auto",
+    pideRevision: "Pide la revisión",
+    marca: "Marca",
+    modelo: "Modelo",
+    anio: "Año",
+    errorMarca: "Escribe la marca de tu auto.",
+    errorModelo: "Escribe el modelo (ej. Versa, Aveo, Jetta).",
+    errorAnio: "Elige el año de tu auto.",
+    masAntiguo: "Anterior a {anio}"
   }, C.textos || {});
   VB.applyColors(C.colores);
   VB.injectCSS();
@@ -141,7 +150,7 @@
       texto: "Ubicación",
       ancla: "#ubicacion"
     } ]).filter(l => !/^#/.test(l.ancla) || activo(l.ancla.slice(1)));
-    return '<header class="sticky top-0 z-50 bg-texto text-white">' + '<nav class="mx-auto max-w-6xl h-16 px-3 sm:px-8 flex items-center gap-2 sm:gap-6" aria-label="Principal">' + '<a href="#inicio" class="mr-auto flex items-baseline gap-2 min-h-11 px-2 pt-2.5"><span class="font-display font-extrabold text-[1.7rem] tracking-tight leading-none">' + e(N.nombre) + '</span><span class="font-display font-semibold text-acento text-lg leading-none">' + e(N.ciudad) + "</span></a>" + '<div class="hidden md:flex gap-6 font-medium text-white/80">' + links.map(l => '<a href="' + e(l.ancla) + '" class="hover:text-white">' + e(l.texto) + "</a>").join("") + "</div>" + (links.length ? '<button type="button" data-menu-boton aria-expanded="false" aria-controls="menu-movil" class="md:hidden w-11 h-11 grid place-items-center" aria-label="' + e(T.menu) + '"><i data-lucide="menu" class="w-6 h-6"></i></button>' : "") + '<a href="' + e(VB.waUrl(NUM, M.grua)) + '" target="_blank" rel="noopener" data-origen="grua-menu" class="inline-flex items-center gap-2 h-11 px-4 bg-acento text-texto font-display font-bold text-lg"><i data-lucide="siren" class="w-[18px] h-[18px]"></i>' + e(m.boton || "Grúa") + "</a>" + "</nav>" + '<div id="menu-movil" data-menu-panel hidden class="md:hidden border-t border-white/15 px-3 pb-3">' + links.map(l => '<a class="flex items-center h-12 px-2 font-display font-bold text-xl border-b border-white/10 last:border-0" href="' + e(l.ancla) + '">' + e(l.texto) + "</a>").join("") + "</div>" + "</header>";
+    return '<header class="sticky top-0 z-50 bg-texto text-white">' + '<nav class="mx-auto max-w-6xl h-16 px-2 min-[380px]:px-3 sm:px-8 flex items-center gap-1 min-[380px]:gap-2 sm:gap-6" aria-label="Principal">' + '<a href="#inicio" class="mr-auto min-w-0 flex items-baseline gap-2 min-h-11 px-2 py-1.5"><span data-marca data-marca-min="15" class="font-display font-extrabold text-[clamp(22px,7.4vw,1.7rem)] tracking-tight leading-none">' + e(N.nombre) + '</span><span class="' + (String(N.nombre).length > 10 ? "hidden sm:inline " : "") + 'shrink-0 font-display font-semibold text-acento text-lg leading-none">' + e(N.ciudad) + "</span></a>" + '<div class="hidden md:flex gap-6 font-medium text-white/80">' + links.map(l => '<a href="' + e(l.ancla) + '" class="hover:text-white">' + e(l.texto) + "</a>").join("") + "</div>" + (links.length ? '<button type="button" data-menu-boton aria-expanded="false" aria-controls="menu-movil" class="md:hidden shrink-0 w-11 h-11 grid place-items-center" aria-label="' + e(T.menu) + '"><i data-lucide="menu" class="w-6 h-6"></i></button>' : "") + '<a href="' + e(VB.waUrl(NUM, M.grua)) + '" target="_blank" rel="noopener" data-origen="grua-menu" class="shrink-0 inline-flex items-center gap-2 h-11 px-3 min-[380px]:px-4 bg-acento text-texto font-display font-bold text-lg"><i data-lucide="siren" class="w-[18px] h-[18px]"></i>' + e(m.boton || "Grúa") + "</a>" + "</nav>" + '<div id="menu-movil" data-menu-panel hidden class="md:hidden border-t border-white/15 px-3 pb-3">' + links.map(l => '<a class="flex items-center h-12 px-2 font-display font-bold text-xl border-b border-white/10 last:border-0" href="' + e(l.ancla) + '">' + e(l.texto) + "</a>").join("") + "</div>" + "</header>";
   };
   R.hero = s => '<section id="inicio" class="bg-texto text-white mv-ruido">' + '<div class="mx-auto max-w-6xl px-5 sm:px-8 pt-8 pb-14 sm:pt-20 sm:pb-20">' + '<div class="grid lg:grid-cols-[1.05fr_.95fr] gap-6 lg:gap-12 items-center">' + "<div>" + '<p class="font-display font-semibold text-acento text-lg sm:text-xl">' + e(N.lema) + " en " + e(N.ciudad) + "</p>" + '<h1 class="mt-2 sm:mt-3 font-display font-extrabold text-[2.75rem] leading-[.92] sm:text-[5.4rem] tracking-[-0.015em] max-w-4xl text-balance">' + e(s.titulo) + "</h1>" + '<p class="mt-4 sm:mt-6 text-base sm:text-xl text-white/80 max-w-2xl leading-relaxed">' + e(s.subtitulo) + "</p>" + "</div>" + (s.auto !== false ? '<div class="max-w-[520px] w-full justify-self-center">' + autoZonas() + "</div>" : "") + "</div>" + '<div class="mt-8 sm:mt-10 grid grid-cols-2 lg:grid-cols-4 gap-px bg-white/15 border border-white/15" data-mv-hijos="izq" data-mv-paso="70">' + (s.accesos || []).filter(a => activo(String(a.ancla).slice(1))).map(a => '<a href="' + e(a.ancla) + '" class="group bg-texto p-4 sm:p-6 flex flex-col gap-3 hover:bg-[#1f2329] transition">' + '<i data-lucide="' + e(a.icono) + '" class="w-7 h-7 text-acento"></i>' + '<span class="font-display font-bold text-[1.35rem] sm:text-2xl leading-tight">' + e(a.titulo) + "</span>" + '<span class="text-sm text-white/70 flex items-center justify-between gap-2">' + e(a.texto) + '<i data-lucide="arrow-down-right" class="w-4 h-4 text-white/50 group-hover:text-acento transition"></i></span>' + "</a>").join("") + "</div>" + (s.botonGrua ? '<div class="mt-8">' + waLink(s.botonGrua, M.grua, "grua-hero", "primario", "siren") + "</div>" : "") + "</div>" + '<div class="franja h-3" aria-hidden="true"></div>' + "</section>";
   R.cotizador = s => seccion("cotizador", titulo(s.titulo, s.subtitulo) + '<form id="form-cotizador" class="mt-10 grid lg:grid-cols-[1.3fr_1fr] border-2 border-texto bg-superficie" novalidate>' + '<div class="p-5 sm:p-8 space-y-8">' + "<div>" + paso(1, T.tuVehiculo) + '<div class="mt-4 grid grid-cols-3 gap-2">' + (s.tipos || []).map((t, i) => '<label class="cursor-pointer"><input type="radio" name="tipo" value="' + i + '" class="peer sr-only"' + (i === 0 ? " checked" : "") + ">" + '<span class="h-full flex flex-col items-center justify-center gap-2 text-center border-2 border-textoSuave/50 p-3 font-semibold leading-tight peer-checked:border-texto peer-checked:bg-texto peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-acento transition"><i data-lucide="' + e(t.icono) + '" class="w-6 h-6"></i><span class="text-sm sm:text-base">' + e(t.nombre) + "</span></span></label>").join("") + "</div>" + '<label class="block mt-4"><span class="sr-only">' + e(T.marcaModelo) + '</span><input name="auto" list="lista-marcas" placeholder="' + e(T.marcaModelo) + '" maxlength="60" autocomplete="off" class="w-full h-12 border-2 border-textoSuave/50 bg-fondo px-4 text-[16px] placeholder:text-textoSuave focus:border-texto focus:outline-none"></label>' + (s.marcas && s.marcas.length ? '<datalist id="lista-marcas">' + s.marcas.map(m => '<option value="' + e(m) + '">').join("") + "</datalist>" : "") + "</div>" + "<div>" + paso(2, T.servicios) + '<ul class="mt-4 divide-y divide-linea border-y border-linea">' + (s.servicios || []).map((sv, i) => '<li><label class="flex items-center gap-4 py-3.5 min-h-14 cursor-pointer">' + '<input type="checkbox" name="servicio" value="' + i + '" class="w-5 h-5 accent-[rgb(var(--c-acento))] shrink-0">' + '<span class="flex-1 font-medium leading-snug">' + e(sv.nombre) + "</span>" + '<span class="text-sm text-textoSuave tabular-nums text-right" data-rango="' + i + '"></span>' + "</label></li>").join("") + "</ul>" + "</div>" + "</div>" + '<div id="cot-panel" class="bg-texto text-white p-5 sm:p-8 flex flex-col">' + paso(3, T.estimado, true) + '<div class="mt-5">' + medidorSVG() + "</div>" + '<p id="cot-rango" class="mt-2 font-display font-extrabold text-[3.2rem] sm:text-6xl leading-none tabular-nums text-acento">$0</p>' + '<p id="cot-detalle" class="mt-3 text-white/75">' + e(T.eligeServicio) + "</p>" + '<ul id="cot-lista" class="mt-6 space-y-2 text-white/90"></ul>' + '<p id="cot-error" class="hidden mt-4 text-[#FFB59A] font-semibold" role="alert"></p>' + '<div class="mt-auto pt-8 space-y-2"><button type="submit" class="' + BTN.primario + ' w-full"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(s.boton || "Mandar cotización") + "</button>" + (s.botonImprimir ? '<button type="button" id="cot-imprimir" class="' + BTN.contornoClaro + ' w-full text-lg"><i data-lucide="printer" class="w-5 h-5"></i>' + e(s.botonImprimir) + "</button>" : "") + "</div>" + "</div>" + "</form>" + '<div id="cot-barra" class="lg:hidden invisible fixed z-[55] inset-x-0 bottom-0 bg-texto text-white border-t-4 border-acento px-4 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] flex items-center gap-3 translate-y-full transition-transform duration-200" aria-hidden="true">' + '<div class="flex-1 min-w-0"><p class="text-xs text-white/70">' + e(T.estimado) + '</p><p id="cot-barra-rango" class="font-display font-extrabold text-2xl text-acento tabular-nums leading-tight">$0</p></div>' + '<a href="#cot-panel" tabindex="-1" class="inline-flex items-center gap-1.5 h-12 px-4 bg-acento text-texto font-display font-bold text-lg">' + e(T.verEstimado) + '<i data-lucide="arrow-down" class="w-4 h-4"></i></a>' + "</div>");
@@ -292,6 +301,36 @@
     }
     calcular();
   }, "el cotizador");
+  const veh = {
+    marca: "",
+    modelo: "",
+    anio: ""
+  };
+  const hoyAnio = (new Date).getFullYear();
+  const ANIOS = Array.from({
+    length: hoyAnio + 2 - 1990
+  }, (_, k) => hoyAnio + 1 - k).concat([ VB.fill(T.masAntiguo, {
+    anio: 1990
+  }) ]);
+  const campoRev = "mt-1.5 w-full h-12 border-2 border-textoSuave/50 bg-fondo px-3 text-[16px] placeholder:text-textoSuave focus:border-texto focus:outline-none";
+  const desdeCotizador = () => {
+    if (veh.marca || veh.modelo || veh.anio) return;
+    const fc = $("#form-cotizador");
+    const t = fc ? fc.querySelector("[name=auto]").value.trim() : "";
+    if (!t) return;
+    const an = (t.match(/\b(19[89]\d|20\d\d)\b/) || [])[1] || "";
+    const resto = t.replace(an, "").trim().split(/\s+/).filter(Boolean);
+    veh.marca = resto[0] || "";
+    veh.modelo = resto.slice(1).join(" ");
+    veh.anio = ANIOS.includes(Number(an)) ? an : "";
+  };
+  const tipoAuto = () => {
+    const cfg = S.cotizador || {};
+    const fc = $("#form-cotizador");
+    if (!fc || !cfg.tipos) return "";
+    const t = cfg.tipos[Number((fc.querySelector("[name=tipo]:checked") || {}).value || 0)];
+    return t ? VB.minus(t.nombre) : "";
+  };
   const det = $("#sintoma-detalle");
   if (det) VB.seguro(() => {
     const cfg = S.sintomas;
@@ -303,7 +342,8 @@
       VB.track("sintoma", {
         sintoma: x.nombre
       });
-      det.innerHTML = '<div class="bg-superficie border-2 border-texto grid md:grid-cols-[1fr_1.2fr]">' + '<div class="p-5 sm:p-7 border-b-2 md:border-b-0 md:border-r-2 border-texto">' + '<span data-urgencia class="inline-flex items-center gap-1.5 px-2.5 py-1 text-sm font-bold ' + u.clase + '"><i data-lucide="' + u.icono + '" class="w-4 h-4"></i>' + u.texto + "</span>" + '<h3 class="mt-4 font-display font-extrabold text-3xl leading-tight">' + e(x.nombre) + "</h3>" + '<p class="mt-5 text-sm font-semibold text-textoSuave">Causas más comunes</p>' + '<ul class="mt-2 space-y-1.5">' + (x.causas || []).map(c => '<li class="flex gap-2"><i data-lucide="chevron-right" class="w-4 h-4 mt-1 text-acento"></i>' + e(c) + "</li>").join("") + "</ul>" + (preguntas.length ? '<div class="mt-6 pt-5 border-t-2 border-linea"><p class="font-display font-bold text-xl">Afina la urgencia</p>' + preguntas.map((q, k) => '<div class="mt-3" role="group" aria-label="' + e(q.texto) + '"><p class="leading-snug">' + e(q.texto) + '</p><div class="mt-2 flex gap-2">' + [ "Sí", "No" ].map(r => '<button type="button" data-respuesta="' + k + '" data-valor="' + r + '" aria-pressed="false" class="min-h-11 px-5 border-2 border-texto font-semibold aria-pressed:bg-texto aria-pressed:text-white">' + r + "</button>").join("") + "</div></div>").join("") + "</div>" : "") + "</div>" + '<div class="p-5 sm:p-7 flex flex-col gap-6">' + '<div><p class="text-sm font-semibold text-textoSuave">Qué hacer</p><p class="mt-2 text-lg leading-relaxed">' + e(x.recomendacion) + "</p></div>" + '<div data-acciones-sintoma class="mt-auto flex flex-col sm:flex-row gap-2"></div>' + "</div>" + "</div>";
+      desdeCotizador();
+      det.innerHTML = '<div class="bg-superficie border-2 border-texto grid md:grid-cols-[1fr_1.2fr]">' + '<div class="p-5 sm:p-7 border-b-2 md:border-b-0 md:border-r-2 border-texto">' + '<span data-urgencia class="inline-flex items-center gap-1.5 px-2.5 py-1 text-sm font-bold ' + u.clase + '"><i data-lucide="' + u.icono + '" class="w-4 h-4"></i>' + u.texto + "</span>" + '<h3 class="mt-4 font-display font-extrabold text-3xl leading-tight">' + e(x.nombre) + "</h3>" + '<p class="mt-5 text-sm font-semibold text-textoSuave">Causas más comunes</p>' + '<ul class="mt-2 space-y-1.5">' + (x.causas || []).map(c => '<li class="flex gap-2"><i data-lucide="chevron-right" class="w-4 h-4 mt-1 text-acento"></i>' + e(c) + "</li>").join("") + "</ul>" + (preguntas.length ? '<div class="mt-6 pt-5 border-t-2 border-linea"><p class="font-display font-bold text-xl">Afina la urgencia</p>' + preguntas.map((q, k) => '<div class="mt-3" role="group" aria-label="' + e(q.texto) + '"><p class="leading-snug">' + e(q.texto) + '</p><div class="mt-2 flex gap-2">' + [ "Sí", "No" ].map(r => '<button type="button" data-respuesta="' + k + '" data-valor="' + r + '" aria-pressed="false" class="min-h-11 px-5 border-2 border-texto font-semibold aria-pressed:bg-texto aria-pressed:text-white">' + r + "</button>").join("") + "</div></div>").join("") + "</div>" : "") + "</div>" + '<div class="p-5 sm:p-7 flex flex-col gap-6">' + '<div><p class="text-sm font-semibold text-textoSuave">Qué hacer</p><p class="mt-2 text-lg leading-relaxed">' + e(x.recomendacion) + "</p></div>" + '<form data-form-revision class="mt-auto pt-5 border-t-2 border-linea" novalidate>' + '<p class="font-display font-bold text-xl flex items-center gap-2"><i data-lucide="car" class="w-5 h-5 text-acento"></i>' + e(T.pideRevision) + "</p>" + '<div class="mt-3 grid grid-cols-2 sm:grid-cols-[1fr_1fr_7.5rem] gap-2">' + '<label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.marca) + '</span><input name="marca" list="lista-marcas-rev" autocomplete="off" maxlength="30" placeholder="Nissan" value="' + e(veh.marca) + '" class="' + campoRev + '"></label>' + '<label class="block"><span class="text-sm font-semibold text-textoSuave">' + e(T.modelo) + '</span><input name="modelo" autocomplete="off" maxlength="30" placeholder="Versa" value="' + e(veh.modelo) + '" class="' + campoRev + '"></label>' + '<label class="block col-span-2 sm:col-span-1"><span class="text-sm font-semibold text-textoSuave">' + e(T.anio) + '</span><select name="anio" class="' + campoRev + ' appearance-none"><option value="">—</option>' + ANIOS.map(a => "<option" + (String(a) === String(veh.anio) ? " selected" : "") + ">" + e(a) + "</option>").join("") + "</select></label>" + "</div>" + ((S.cotizador || {}).marcas ? '<datalist id="lista-marcas-rev">' + S.cotizador.marcas.map(m => '<option value="' + e(m) + '">').join("") + "</datalist>" : "") + '<p data-error-revision class="hidden mt-3 text-sm font-semibold text-[#B42318]" role="alert"></p>' + '<div data-acciones-sintoma class="mt-4 flex flex-col sm:flex-row gap-2"></div>' + "</form>" + "</div>" + "</div>";
       const resp = {};
       const ORDEN = {
         baja: 0,
@@ -322,13 +362,45 @@
         badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 text-sm font-bold " + uu.clase;
         badge.innerHTML = '<i data-lucide="' + uu.icono + '" class="w-4 h-4"></i>' + uu.texto;
         const notas = preguntas.map((q, k) => resp[k] ? q.texto.replace(/^¿|\?$/g, "") + ": " + resp[k].toLowerCase() : "").filter(Boolean);
-        const msj = VB.fill(M.diagnostico, {
-          vehiculo: vehiculoTexto(),
-          sintoma: VB.minus(x.nombre)
-        }) + (notas.length ? "\nDetalles: " + notas.join("; ") + "." : "");
-        det.querySelector("[data-acciones-sintoma]").innerHTML = waLink(cfg.boton, msj, "sintoma") + (n === "alta" ? waLink(T.pedirGrua, M.grua, "grua-sintoma", "oscuro", "siren") : "");
+        mensajeRevision = () => {
+          const tipo = tipoAuto();
+          const vehiculo = [ veh.marca, veh.modelo, veh.anio ].filter(Boolean).join(" ") + (tipo ? " (" + tipo + ")" : "");
+          return VB.fill(M.diagnostico, {
+            vehiculo: vehiculo,
+            sintoma: VB.minus(x.nombre)
+          }) + (notas.length ? "\nDetalles: " + notas.join("; ") + "." : "") + (n === "alta" ? "\nMe marcó como urgente." : "");
+        };
+        det.querySelector("[data-acciones-sintoma]").innerHTML = '<button type="submit" class="' + BTN.primario + '"><i data-lucide="message-circle" class="w-5 h-5"></i>' + e(cfg.boton) + "</button>" + (n === "alta" ? waLink(T.pedirGrua, M.grua, "grua-sintoma", "oscuro", "siren") : "");
         VB.icons();
       };
+      let mensajeRevision = () => "";
+      const fr = det.querySelector("[data-form-revision]");
+      fr.addEventListener("input", ev => {
+        if (ev.target.name in veh) veh[ev.target.name] = ev.target.value.trim();
+      });
+      fr.addEventListener("change", ev => {
+        if (ev.target.name in veh) veh[ev.target.name] = ev.target.value.trim();
+      });
+      fr.addEventListener("submit", ev => {
+        ev.preventDefault();
+        const err = fr.querySelector("[data-error-revision]");
+        const falta = !veh.marca ? [ "marca", T.errorMarca ] : !veh.modelo ? [ "modelo", T.errorModelo ] : !veh.anio ? [ "anio", T.errorAnio ] : null;
+        if (falta) {
+          err.textContent = falta[1];
+          err.classList.remove("hidden");
+          fr.querySelector("[name=" + falta[0] + "]").focus();
+          VB.track("error_formulario", {
+            formulario: "revision"
+          });
+          return;
+        }
+        err.classList.add("hidden");
+        VB.track("revision_pedida", {
+          sintoma: x.nombre,
+          nivel: nivel()
+        });
+        VB.openWA(NUM, mensajeRevision(), "sintoma");
+      });
       det.querySelectorAll("[data-respuesta]").forEach(rb => rb.addEventListener("click", () => {
         const k = rb.dataset.respuesta;
         resp[k] = rb.dataset.valor;
@@ -503,6 +575,7 @@
       preventScroll: true
     });
   }));
+  if (VB.ajustarMarca) VB.ajustarMarca();
   MV.observar();
   VB.rastrearClicsWA();
   VB.activarMenuMovil();

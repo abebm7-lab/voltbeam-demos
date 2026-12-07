@@ -16,6 +16,11 @@
   const T = Object.assign({
     menu: "Menú",
     abrirDemo: "Abrir demo",
+    demoDe: "Demo en vivo",
+    quieroUna: "Quiero una así",
+    tambienPara: "También sirve para:",
+    eligeGiro: "Elige tu giro",
+    notaDemos: "Negocios ficticios con precios de ejemplo. Ábrelas en tu celular: todo funciona.",
     calcMensajes: "Mensajes nuevos al día",
     calcPerdidos: "Contestas tarde o nunca",
     calcCierre: "De esos, cuántos habrían comprado",
@@ -89,7 +94,20 @@
   R.servicios = s => wrap("servicios", encabezado(s.titulo, s.subtitulo) + '<div class="mt-12 grid md:grid-cols-3 gap-px bg-linea border border-linea rounded-2xl overflow-hidden" data-mv-hijos="aparecer" data-mv-paso="140">' + s.lista.map(v => '<article class="relative p-7 sm:p-8 flex flex-col ' + (v.destacado ? "bg-superficie" : "bg-fondo") + '">' + (v.destacado ? '<span class="absolute inset-x-0 top-0 h-[3px] bg-acento"></span>' : "") + '<div class="w-11 h-11 rounded-xl bg-acento/10 text-acento grid place-items-center"><i data-lucide="' + e(v.icono) + '" class="w-[22px] h-[22px]"></i></div>' + '<h3 class="mt-5 font-display font-semibold text-xl">' + e(v.titulo) + "</h3>" + '<p class="mt-3 text-textoSuave leading-relaxed">' + e(v.descripcion) + "</p>" + '<ul class="mt-5 space-y-2.5 text-[15px]">' + (v.puntos || []).map(p => '<li class="flex gap-2.5"><i data-lucide="check" class="w-4 h-4 mt-1 text-acento shrink-0"></i>' + e(p) + "</li>").join("") + "</ul>" + '<div class="mt-auto pt-7">' + wa(v.boton, VB.fill(msg("cotizar"), {
     servicio: v.titulo
   }), "servicio", "texto") + "</div>" + "</article>").join("") + "</div>");
-  R.demos = s => wrap("demos", encabezado(s.titulo, s.subtitulo) + '<div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5" data-mv-hijos="escala" data-mv-paso="90">' + (s.lista || []).filter(d => d.activo).map(d => {
+  const demosVivas = s => (s.lista || []).filter(d => d.activo && d.url);
+  const panelNicho = d => {
+    const color = VB.hexOk(d.color) ? d.color : "#2A2A2F";
+    return '<div class="relative justify-self-center" aria-hidden="true">' + '<div data-nicho-brillo class="absolute -inset-10 rounded-full blur-3xl opacity-50 transition-colors duration-500" style="background:' + e(color) + '"></div>' + '<div data-nicho-marco class="relative w-[236px] sm:w-[270px] h-[480px] sm:h-[548px] rounded-[2.6rem] border-[9px] border-[#151517] bg-[#151517] shadow-2xl overflow-hidden">' + '<span class="absolute z-10 left-1/2 -translate-x-1/2 top-1.5 w-20 h-5 rounded-full bg-[#151517]"></span>' + '<img data-nicho-img src="' + e(d.capturaLarga || d.captura || "") + '" alt="" width="390" height="' + (d.capturaLarga ? Number(d.altoCaptura) || 1800 : 760) + '" decoding="async" loading="lazy" class="block w-full h-auto transition-opacity duration-300">' + "</div>" + "</div>" + '<div class="relative">' + '<p class="inline-flex items-center gap-2 text-sm font-semibold text-acento"><i data-lucide="' + e(d.icono || "store") + '" class="w-[18px] h-[18px]"></i>' + e(T.demoDe) + "</p>" + '<h3 class="mt-3 font-display font-semibold text-3xl sm:text-4xl tracking-[-0.02em]">' + e(d.nombre) + "</h3>" + '<p class="mt-4 text-lg text-textoSuave leading-relaxed max-w-xl">' + e(d.descripcion) + "</p>" + ((d.destacados || []).length ? '<ul class="mt-6 space-y-3">' + d.destacados.map(x => '<li class="flex gap-3"><i data-lucide="check" class="w-5 h-5 mt-0.5 shrink-0 text-acento"></i><span>' + e(x) + "</span></li>").join("") + "</ul>" : "") + (d.tambienPara ? '<p class="mt-6 text-sm text-textoSuave"><span class="font-semibold text-texto">' + e(T.tambienPara) + "</span> " + e(d.tambienPara) + "</p>" : "") + '<div class="mt-8 flex flex-col sm:flex-row gap-3">' + '<a href="' + e(d.url) + '" data-demo="' + e(d.nombre) + '" class="' + BTN.primario + '"><span>' + e(T.abrirDemo) + '</span><i data-lucide="arrow-up-right" class="w-5 h-5"></i></a>' + wa(T.quieroUna, VB.fill(MSJ.demos || MSJ.general || "", {
+      demo: VB.minus(d.nombre)
+    }), "demo-" + slugDemo(d.nombre), "secundario") + "</div>" + "</div>";
+  };
+  const slugDemo = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  R.demos = s => {
+    const vivas = demosVivas(s);
+    if (s.selector === false || vivas.length < 2) return R.demosCuadricula(s);
+    return wrap("demos", encabezado(s.titulo, s.subtitulo) + '<div class="mt-10 -mx-5 sm:mx-0 px-5 sm:px-0 flex gap-2 overflow-x-auto sin-barra lg:flex-wrap" role="tablist" aria-label="' + e(T.eligeGiro) + '">' + vivas.map((d, i) => '<button type="button" role="tab" id="tab-nicho-' + i + '" aria-controls="panel-nicho" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '" data-nicho="' + i + '" class="shrink-0 inline-flex items-center gap-2 h-11 px-4 rounded-full border border-linea text-textoSuave font-medium aria-selected:bg-texto aria-selected:text-fondo aria-selected:border-texto hover:text-texto transition"><i data-lucide="' + e(d.icono || "store") + '" class="w-[18px] h-[18px]"></i>' + e(d.nicho || d.nombre) + "</button>").join("") + "</div>" + '<div id="panel-nicho" role="tabpanel" aria-labelledby="tab-nicho-0" tabindex="0" class="relative isolate mt-6 overflow-hidden rounded-3xl border border-linea bg-superficie px-5 py-10 sm:p-10 lg:p-14 grid lg:grid-cols-[auto_1fr] gap-10 lg:gap-16 items-center">' + panelNicho(vivas[0]) + "</div>" + '<p class="mt-4 text-sm text-textoSuave">' + e(T.notaDemos) + "</p>" + (s.botonBot ? '<div class="mt-8"><button type="button" data-abrir-bot class="' + BTN.secundario + ' w-full sm:w-auto"><i data-lucide="bot" class="w-5 h-5"></i>' + e(s.botonBot) + "</button></div>" : ""));
+  };
+  R.demosCuadricula = s => wrap("demos", encabezado(s.titulo, s.subtitulo) + '<div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5" data-mv-hijos="escala" data-mv-paso="90">' + (s.lista || []).filter(d => d.activo).map(d => {
     const vivo = !!d.url;
     const color = VB.hexOk(d.color) ? d.color : "#2A2A2F";
     const vista = d.captura ? '<div class="relative h-64 sm:h-72 overflow-hidden" style="background:linear-gradient(160deg,' + e(color) + ' 0%, #0B0B0C 85%)">' + '<div class="absolute left-1/2 -translate-x-1/2 top-7 w-[200px] h-[340px] rounded-[1.7rem] border-[6px] border-[#151517] bg-[#151517] shadow-2xl overflow-hidden transition-transform duration-300 group-hover:-translate-y-2">' + '<img src="' + e(d.capturaLarga || d.captura) + '" alt="Vista previa de la demo ' + e(d.nombre) + '" width="390" height="' + (d.capturaLarga ? Number(d.altoCaptura) || 1800 : 760) + '" loading="lazy" decoding="async" class="block w-full h-auto"' + (d.capturaLarga ? " data-desliza" : "") + ">" + "</div>" + "</div>" : '<div class="px-6 pt-6 sm:px-7 sm:pt-7"><div class="w-11 h-11 rounded-xl bg-acento/10 text-acento grid place-items-center"><i data-lucide="' + e(d.icono) + '" class="w-[22px] h-[22px]"></i></div></div>';
@@ -366,6 +384,72 @@
       }, .6);
     } else encender(pasos.length - 1);
   }, "cómo funciona");
+  VB.seguro(() => {
+    const panel = document.getElementById("panel-nicho");
+    if (!panel) return;
+    const vivas = demosVivas(S.demos);
+    const tabs = [ ...document.querySelectorAll("[data-nicho]") ];
+    let actual = 0, obs = null;
+    const correr = () => {
+      const img = panel.querySelector("[data-nicho-img]"), marco = panel.querySelector("[data-nicho-marco]");
+      if (!img || !MV.completo) return;
+      const medir = () => img.style.setProperty("--recorrido", -Math.max(0, img.clientHeight - marco.clientHeight) + "px");
+      if (img.complete) medir(); else img.addEventListener("load", medir, {
+        once: true
+      });
+      if (obs) obs.disconnect();
+      if ("IntersectionObserver" in window) {
+        obs = new IntersectionObserver(en => en.forEach(x => img.classList.toggle("mv-corre", x.isIntersecting)));
+        obs.observe(marco);
+      }
+    };
+    const elegir = (i, foco) => {
+      if (i === actual && !foco) return;
+      actual = i;
+      tabs.forEach((t, k) => {
+        t.setAttribute("aria-selected", String(k === i));
+        t.tabIndex = k === i ? 0 : -1;
+      });
+      panel.setAttribute("aria-labelledby", "tab-nicho-" + i);
+      panel.innerHTML = panelNicho(vivas[i]);
+      VB.icons();
+      if (MV.activo && panel.animate) panel.animate([ {
+        opacity: .4,
+        transform: "translateY(8px)"
+      }, {
+        opacity: 1,
+        transform: "none"
+      } ], {
+        duration: 320,
+        easing: "cubic-bezier(.22,1,.36,1)"
+      });
+      correr();
+      if (foco) {
+        tabs[i].focus();
+        tabs[i].scrollIntoView({
+          block: "nearest",
+          inline: "nearest"
+        });
+      }
+      VB.track("demo_nicho", {
+        demo: vivas[i].nombre
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => elegir(i));
+      t.addEventListener("keydown", ev => {
+        const n = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+        if (ev.key === "Home" || ev.key === "End") {
+          ev.preventDefault();
+          elegir(ev.key === "Home" ? 0 : tabs.length - 1, true);
+        } else if (n) {
+          ev.preventDefault();
+          elegir((i + n + tabs.length) % tabs.length, true);
+        }
+      });
+    });
+    correr();
+  }, "el selector de demos");
   document.querySelectorAll("#demos [data-desliza]").forEach(img => {
     if (!MV.completo) return;
     const marco = img.parentElement, caja = marco.parentElement;

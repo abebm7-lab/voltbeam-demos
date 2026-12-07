@@ -371,6 +371,7 @@ window.SITE_CONFIG = {
       titulo: "Pruébalo antes de decidir",
       subtitulo: "Seis giros, seis estilos distintos. Ábrelas en tu celular: cada una trae sus propias herramientas y su asistente.",
       botonBot: "Probar el asistente de VoltBeam",
+      selector: true,
       lista: [ {
         activo: true,
         nombre: "Consultorio dental",
@@ -379,6 +380,9 @@ window.SITE_CONFIG = {
         color: "#0F7C7A",
         descripcion: "Sitio + asistente que agenda valoraciones, atiende urgencias y responde precios.",
         url: "./demos/consultorio-dental/",
+        nicho: "Dental",
+        tambienPara: "consultorios médicos, fisioterapia, nutrición y psicología.",
+        destacados: [ "Agenda por WhatsApp con día y horario", "«¿Qué necesitas?» que orienta y separa las urgencias", "Asistente que responde precios, horarios y ubicación" ],
         icono: "smile",
         etiqueta: "Disponible"
       }, {
@@ -389,6 +393,9 @@ window.SITE_CONFIG = {
         color: "#D6006F",
         descripcion: "Menú con carrito que manda el pedido a WhatsApp, promo del día y reservaciones.",
         url: "./demos/restaurante/",
+        nicho: "Restaurante",
+        tambienPara: "cafeterías, pastelerías, cocinas económicas y comida a domicilio.",
+        destacados: [ "Menú con buscador, filtros y opciones por platillo", "Pedido con total que llega desglosado a WhatsApp", "Promo del día y reservaciones" ],
         icono: "utensils",
         etiqueta: "Disponible"
       }, {
@@ -399,6 +406,9 @@ window.SITE_CONFIG = {
         color: "#FF5B14",
         descripcion: "Cotizador en línea, diagnóstico por síntoma y seguimiento de la reparación.",
         url: "./demos/taller-mecanico/",
+        nicho: "Taller",
+        tambienPara: "llanteras, eléctrico automotriz, hojalatería y pintura.",
+        destacados: [ "Cotizador por servicio con rango de precio", "Diagnóstico por síntoma que pide marca, modelo y año", "Seguimiento de la reparación con folio" ],
         icono: "wrench",
         etiqueta: "Disponible"
       }, {
@@ -409,6 +419,9 @@ window.SITE_CONFIG = {
         color: "#7A3416",
         descripcion: "Catálogo con talla y color, precio de mayoreo automático y pedido desglosado a WhatsApp.",
         url: "./demos/calzado/",
+        nicho: "Calzado",
+        tambienPara: "zapaterías, boutiques de ropa y venta por mayoreo.",
+        destacados: [ "Catálogo filtrado por talla y estilo", "Apartar por WhatsApp con modelo, talla y color", "Precio de mayoreo que cambia solo en la bolsa" ],
         icono: "footprints",
         etiqueta: "Disponible"
       }, {
@@ -419,6 +432,9 @@ window.SITE_CONFIG = {
         color: "#5E2A3F",
         descripcion: "Agenda con estilista, días y horarios reales, paquetes y tarjeta de lealtad.",
         url: "./demos/estetica/",
+        nicho: "Estética",
+        tambienPara: "barberías, spas, uñas y pestañas.",
+        destacados: [ "Agenda con estilista, día y horario", "«¿Qué te quieres hacer?» que recomienda el servicio", "Galería antes y después y tarjeta de lealtad" ],
         icono: "scissors",
         etiqueta: "Disponible"
       }, {
@@ -429,6 +445,9 @@ window.SITE_CONFIG = {
         color: "#2747A6",
         descripcion: "Agenda por tipo de mascota, aviso de urgencias honesto y calendario de vacunas con recordatorio.",
         url: "./demos/veterinaria/",
+        nicho: "Veterinaria",
+        tambienPara: "estéticas caninas, pensiones y tiendas de mascotas.",
+        destacados: [ "Citas según el tipo de mascota", "Calculadora orientativa de la próxima vacuna", "Aviso claro de qué hacer en una urgencia" ],
         icono: "paw-print",
         etiqueta: "Disponible"
       } ]
