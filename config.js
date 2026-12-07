@@ -593,6 +593,10 @@ window.SITE_CONFIG = {
   },
   bot: {
     activo: true,
+    iaReal: {
+      url: "",
+      negocioId: "voltbeam"
+    },
     nombre: "Asistente VoltBeam",
     estado: "en línea",
     avatar: "./assets/logo-mark.png",

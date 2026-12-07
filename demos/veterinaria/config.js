@@ -265,6 +265,10 @@ window.SITE_CONFIG = {
   },
   bot: {
     activo: true,
+    iaReal: {
+      url: "",
+      negocioId: "demo-veterinaria"
+    },
     tema: "claro",
     nombre: "Vet Nogal",
     estado: "en línea",

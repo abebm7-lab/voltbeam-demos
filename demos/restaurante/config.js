@@ -241,6 +241,10 @@ window.SITE_CONFIG = {
   },
   bot: {
     activo: true,
+    iaReal: {
+      url: "",
+      negocioId: "demo-restaurante"
+    },
     tema: "claro",
     nombre: "Comal 47",
     estado: "en línea",

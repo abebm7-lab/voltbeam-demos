@@ -65,19 +65,19 @@
       document.body.appendChild(el);
     }
     el.innerHTML = '<div class="flex items-start gap-3">' + '<span class="w-9 h-9 rounded-full bg-[#25D366] text-[#06331a] grid place-items-center shrink-0"><i data-lucide="check" class="w-5 h-5"></i></span>' + '<div class="flex-1 min-w-0"><p class="font-semibold leading-snug">Te abrimos WhatsApp con tu mensaje.</p>' + '<p class="text-sm text-white/75 mt-0.5">¿No se abrió? Usa uno de estos botones.</p></div>' + '<button type="button" data-vb-cerrar-aviso class="w-11 h-11 -mt-2 -mr-2 grid place-items-center rounded-full hover:bg-white/10" aria-label="Cerrar aviso"><i data-lucide="x" class="w-5 h-5"></i></button>' + "</div>" + '<div class="mt-3 grid grid-cols-2 gap-2">' + '<a href="' + VB.esc(url) + '" target="_blank" rel="noopener" data-vb-interno class="h-11 rounded-full bg-[#25D366] text-[#06331a] font-semibold text-sm grid place-items-center">Abrir WhatsApp</a>' + (mensaje ? '<button type="button" data-vb-copiar class="h-11 rounded-full border border-white/30 font-semibold text-sm">Copiar mensaje</button>' : "") + "</div>";
-    el.dataset.open = "true";
-    el.querySelector("[data-vb-cerrar-aviso]").addEventListener("click", () => {
-      el.dataset.open = "false";
-    });
+    const ponerAviso = v => {
+      el.dataset.open = String(v);
+      document.body.classList.toggle("vb-aviso-abierto", v);
+    };
+    ponerAviso(true);
+    el.querySelector("[data-vb-cerrar-aviso]").addEventListener("click", () => ponerAviso(false));
     const cp = el.querySelector("[data-vb-copiar]");
     if (cp) cp.addEventListener("click", () => VB.copiar(String(mensaje)).then(ok => {
       cp.textContent = ok ? "¡Copiado!" : "No se pudo copiar";
     }));
     VB.icons();
     clearTimeout(avisoTimer);
-    avisoTimer = setTimeout(() => {
-      el.dataset.open = "false";
-    }, 15e3);
+    avisoTimer = setTimeout(() => ponerAviso(false), 15e3);
   };
   let rastreando = false;
   VB.rastrearClicsWA = () => {
@@ -107,6 +107,30 @@
         b.focus();
       }
     });
+  };
+  let marcaLista = false;
+  VB.ajustarMarca = () => {
+    document.querySelectorAll("[data-marca]").forEach(el => {
+      el.style.fontSize = "";
+      const min = Number(el.getAttribute("data-marca-min")) || 12;
+      let f = parseFloat(getComputedStyle(el).fontSize) || 16;
+      const cabe = () => {
+        const lh = parseFloat(getComputedStyle(el).lineHeight) || f * 1.1;
+        return el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().height <= lh * 2 + 2;
+      };
+      while (f - .5 >= min && !cabe()) {
+        f -= .5;
+        el.style.fontSize = f + "px";
+      }
+    });
+    if (marcaLista) return;
+    marcaLista = true;
+    let t = 0;
+    addEventListener("resize", () => {
+      clearTimeout(t);
+      t = setTimeout(VB.ajustarMarca, 120);
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(VB.ajustarMarca);
   };
   const LUCIDE_CDN = "https://unpkg.com/lucide@1.75.0/dist/umd/lucide.min.js";
   const NS = "http://www.w3.org/2000/svg";
@@ -532,7 +556,7 @@
     yaRegistrados[evento] = true;
     VB.track(evento, datos);
   };
-  const css = `\n  i[data-lucide]{display:inline-block;flex-shrink:0}\n  svg.lucide{flex-shrink:0}\n  .vbchat{--wa-bg:#0B141A;--wa-head:#1F2C34;--wa-in:#1F2C34;--wa-out:#005C4B;--wa-text:#E9EDEF;--wa-sub:#8696A0;--wa-sub-out:#C5D6D1;--wa-chip:#0B141A;--wa-chip-b:#2A3942;--wa-chip-t:#53BDEB;--wa-doodle:rgba(255,255,255,.035)}\n  .vbchat.vb-claro{--wa-bg:#EFEAE2;--wa-head:#008069;--wa-in:#FFFFFF;--wa-out:#D9FDD3;--wa-text:#111B21;--wa-sub:#5E6E78;--wa-sub-out:#4A5A63;--wa-chip:#FFFFFF;--wa-chip-b:#C3CBD0;--wa-chip-t:#00715D;--wa-doodle:rgba(0,0,0,.035)}\n  .vbchat .vb-body{background-color:var(--wa-bg);background-image:radial-gradient(var(--wa-doodle) 1.2px,transparent 1.2px);background-size:18px 18px}\n  .vbchat .vb-b{max-width:82%;padding:6px 9px 8px;border-radius:8px;font-size:14.5px;line-height:1.38;color:var(--wa-text);box-shadow:0 1px .5px rgba(0,0,0,.13);position:relative;word-wrap:break-word;white-space:pre-line}\n  .vbchat .vb-in{background:var(--wa-in);align-self:flex-start;border-top-left-radius:0}\n  .vbchat .vb-out{background:var(--wa-out);align-self:flex-end;border-top-right-radius:0}\n  .vbchat .vb-t{display:block;text-align:right;font-size:11px;color:var(--wa-sub);margin-top:2px;margin-bottom:-3px}\n  .vbchat .vb-out .vb-t{color:var(--wa-sub-out)}\n  .vbchat .vb-head{background:var(--wa-head);color:#fff}\n  .vbchat .vb-head .vb-sub{color:rgba(255,255,255,.8)}\n  .vbchat .vb-chip{background:var(--wa-chip);border:1px solid var(--wa-chip-b);color:var(--wa-chip-t);border-radius:999px;padding:0 16px;min-height:44px;font-size:14.5px;font-weight:600;transition:background .15s,transform .1s}\n  .vbchat .vb-chip:hover{filter:brightness(1.12)}\n  .vbchat .vb-chip:active{transform:scale(.93);filter:brightness(1.2)}\n  .vbchat .vb-foot{background:var(--wa-head)}\n  .vbchat.vb-claro .vb-foot{background:#F0F2F5}\n  .vbchat .vb-input{background:var(--wa-chip);color:var(--wa-text);border:1px solid var(--wa-chip-b)}\n  .vbchat .vb-typing{display:inline-flex;gap:4px;padding:12px 12px}\n  .vbchat .vb-typing i{width:7px;height:7px;border-radius:50%;background:var(--wa-sub);animation:vbdot 1.1s infinite}\n  .vbchat .vb-typing i:nth-child(2){animation-delay:.15s}.vbchat .vb-typing i:nth-child(3){animation-delay:.3s}\n  @keyframes vbdot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}\n  .vb-launcher{transition:translate .3s cubic-bezier(.16,1,.3,1),filter .15s,transform .2s,opacity .2s}\n  .vb-launcher[data-oculto="true"]{opacity:0;transform:translateY(16px) scale(.9);pointer-events:none}\n  body.vb-barra-activa .vb-launcher{translate:0 -5rem}\n  .vbchat .vb-check{letter-spacing:-3px;margin-left:2px;transition:color .3s}\n  .vbchat .vb-leido{color:#53BDEB}\n  .vbchat .vb-fila{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:24px}\n  .vbchat .vb-fila::-webkit-scrollbar{display:none}\n  .vbchat .vb-fila>*{flex:0 0 auto}\n  .vb-pop{animation:vbpop .22s ease-out both}\n  @keyframes vbpop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}\n  .vbchat .vb-in.vb-pop{animation:vbin .34s cubic-bezier(.2,.9,.3,1.15) both;transform-origin:0 0}\n  .vbchat .vb-out.vb-pop{animation:vbout .3s cubic-bezier(.2,.9,.3,1.15) both;transform-origin:100% 0}\n  @keyframes vbin{from{opacity:0;transform:translate3d(-12px,4px,0) scale(.9)}to{opacity:1;transform:none}}\n  @keyframes vbout{from{opacity:0;transform:translate3d(12px,4px,0) scale(.9)}to{opacity:1;transform:none}}\n  .vbchat .vb-chip.vb-pop:nth-child(2){animation-delay:.05s}.vbchat .vb-chip.vb-pop:nth-child(3){animation-delay:.1s}.vbchat .vb-chip.vb-pop:nth-child(4){animation-delay:.15s}.vbchat .vb-chip.vb-pop:nth-child(n+5){animation-delay:.2s}\n  .vb-launcher[data-oculto="false"]{animation:vbllega .55s cubic-bezier(.34,1.56,.64,1) both}\n  @keyframes vbllega{from{opacity:0;transform:translateY(18px) scale(.6)}to{opacity:1;transform:none}}\n  .vb-launcher::after{content:"";position:absolute;inset:0;border-radius:999px;border:2px solid #25D366;opacity:0;pointer-events:none}\n  .vb-launcher[data-oculto="false"]::after{animation:vbllama 1.6s ease-out .5s 2}\n  @keyframes vbllama{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}\n  html[data-mov="ninguno"] .vb-pop,html[data-mov="ninguno"] .vb-launcher,html[data-mov="ninguno"] .vb-launcher::after{animation:none!important}\n  .vb-panel{transform-origin:bottom right;transition:opacity .2s ease,transform .2s ease}\n  .vb-panel[data-open="false"]{opacity:0;transform:translateY(12px) scale(.98);pointer-events:none;visibility:hidden}\n  .vb-panel[data-open="true"]{opacity:1;transform:none;visibility:visible}\n  .vb-aviso{transition:opacity .2s ease,transform .2s ease}\n  .vb-aviso[data-open="false"]{opacity:0;transform:translateY(12px);pointer-events:none;visibility:hidden}\n  @media (prefers-reduced-motion: reduce){.vb-pop,.vbchat .vb-in.vb-pop,.vbchat .vb-out.vb-pop,.vbchat .vb-typing i,.vb-launcher,.vb-launcher::after{animation:none!important}.vb-panel,.vb-aviso,.vb-launcher{transition:none}}\n  `;
+  const css = `\n  i[data-lucide]{display:inline-block;flex-shrink:0}\n  svg.lucide{flex-shrink:0}\n  .vbchat{--wa-bg:#0B141A;--wa-head:#1F2C34;--wa-in:#1F2C34;--wa-out:#005C4B;--wa-text:#E9EDEF;--wa-sub:#8696A0;--wa-sub-out:#C5D6D1;--wa-chip:#0B141A;--wa-chip-b:#2A3942;--wa-chip-t:#53BDEB;--wa-doodle:rgba(255,255,255,.035)}\n  .vbchat.vb-claro{--wa-bg:#EFEAE2;--wa-head:#008069;--wa-in:#FFFFFF;--wa-out:#D9FDD3;--wa-text:#111B21;--wa-sub:#5E6E78;--wa-sub-out:#4A5A63;--wa-chip:#FFFFFF;--wa-chip-b:#C3CBD0;--wa-chip-t:#00715D;--wa-doodle:rgba(0,0,0,.035)}\n  .vbchat .vb-body{background-color:var(--wa-bg);background-image:radial-gradient(var(--wa-doodle) 1.2px,transparent 1.2px);background-size:18px 18px}\n  .vbchat .vb-b{max-width:82%;padding:6px 9px 8px;border-radius:8px;font-size:14.5px;line-height:1.38;color:var(--wa-text);box-shadow:0 1px .5px rgba(0,0,0,.13);position:relative;word-wrap:break-word;white-space:pre-line}\n  .vbchat .vb-in{background:var(--wa-in);align-self:flex-start;border-top-left-radius:0}\n  .vbchat .vb-out{background:var(--wa-out);align-self:flex-end;border-top-right-radius:0}\n  .vbchat .vb-t{display:block;text-align:right;font-size:11px;color:var(--wa-sub);margin-top:2px;margin-bottom:-3px}\n  .vbchat .vb-out .vb-t{color:var(--wa-sub-out)}\n  .vbchat .vb-head{background:var(--wa-head);color:#fff}\n  .vbchat .vb-head .vb-sub{color:rgba(255,255,255,.8)}\n  .vbchat .vb-chip{background:var(--wa-chip);border:1px solid var(--wa-chip-b);color:var(--wa-chip-t);border-radius:999px;padding:0 16px;min-height:44px;font-size:14.5px;font-weight:600;transition:background .15s,transform .1s}\n  .vbchat .vb-chip:hover{filter:brightness(1.12)}\n  .vbchat .vb-chip:active{transform:scale(.93);filter:brightness(1.2)}\n  .vbchat .vb-foot{background:var(--wa-head)}\n  .vbchat.vb-claro .vb-foot{background:#F0F2F5}\n  .vbchat .vb-input{background:var(--wa-chip);color:var(--wa-text);border:1px solid var(--wa-chip-b)}\n  .vbchat .vb-typing{display:inline-flex;gap:4px;padding:12px 12px}\n  .vbchat .vb-typing i{width:7px;height:7px;border-radius:50%;background:var(--wa-sub);animation:vbdot 1.1s infinite}\n  .vbchat .vb-typing i:nth-child(2){animation-delay:.15s}.vbchat .vb-typing i:nth-child(3){animation-delay:.3s}\n  @keyframes vbdot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}\n  .vb-launcher{transition:translate .3s cubic-bezier(.16,1,.3,1),filter .15s,transform .2s,opacity .2s}\n  .vb-launcher[data-oculto="true"]{opacity:0;transform:translateY(16px) scale(.9);pointer-events:none}\n  body.vb-barra-activa .vb-launcher{translate:0 -5rem}\n  .vbchat .vb-check{letter-spacing:-3px;margin-left:2px;transition:color .3s}\n  .vbchat .vb-leido{color:#53BDEB}\n  .vbchat .vb-fila{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:24px}\n  .vbchat .vb-fila::-webkit-scrollbar{display:none}\n  .vbchat .vb-fila>*{flex:0 0 auto}\n  .vb-pop{animation:vbpop .22s ease-out both}\n  @keyframes vbpop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}\n  .vbchat .vb-in.vb-pop{animation:vbin .34s cubic-bezier(.2,.9,.3,1.15) both;transform-origin:0 0}\n  .vbchat .vb-out.vb-pop{animation:vbout .3s cubic-bezier(.2,.9,.3,1.15) both;transform-origin:100% 0}\n  @keyframes vbin{from{opacity:0;transform:translate3d(-12px,4px,0) scale(.9)}to{opacity:1;transform:none}}\n  @keyframes vbout{from{opacity:0;transform:translate3d(12px,4px,0) scale(.9)}to{opacity:1;transform:none}}\n  .vbchat .vb-chip.vb-pop:nth-child(2){animation-delay:.05s}.vbchat .vb-chip.vb-pop:nth-child(3){animation-delay:.1s}.vbchat .vb-chip.vb-pop:nth-child(4){animation-delay:.15s}.vbchat .vb-chip.vb-pop:nth-child(n+5){animation-delay:.2s}\n  .vb-launcher[data-oculto="false"]{animation:vbllega .55s cubic-bezier(.34,1.56,.64,1) both}\n  @keyframes vbllega{from{opacity:0;transform:translateY(18px) scale(.6)}to{opacity:1;transform:none}}\n  .vb-launcher::after{content:"";position:absolute;inset:0;border-radius:999px;border:2px solid #25D366;opacity:0;pointer-events:none}\n  .vb-launcher[data-oculto="false"]::after{animation:vbllama 1.6s ease-out .5s 2}\n  @keyframes vbllama{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}\n  html[data-mov="ninguno"] .vb-pop,html[data-mov="ninguno"] .vb-launcher,html[data-mov="ninguno"] .vb-launcher::after{animation:none!important}\n  .vb-panel{transform-origin:bottom right;transition:opacity .2s ease,transform .2s ease}\n  .vb-panel[data-open="false"]{opacity:0;transform:translateY(12px) scale(.98);pointer-events:none;visibility:hidden}\n  .vb-panel[data-open="true"]{opacity:1;transform:none;visibility:visible}\n  [data-marca]{min-width:0;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word;line-height:1.08;text-wrap:balance}\n  body.vb-aviso-abierto .mv-barra{transform:translateY(130%)!important;visibility:hidden!important}\n  .vb-aviso{transition:opacity .2s ease,transform .2s ease}\n  .vb-aviso[data-open="false"]{opacity:0;transform:translateY(12px);pointer-events:none;visibility:hidden}\n  @media (prefers-reduced-motion: reduce){.vb-pop,.vbchat .vb-in.vb-pop,.vbchat .vb-out.vb-pop,.vbchat .vb-typing i,.vb-launcher,.vb-launcher::after{animation:none!important}.vb-panel,.vb-aviso,.vb-launcher{transition:none}}\n  `;
   const injectCSS = () => {
     if (document.getElementById("vb-chat-css")) return;
     const st = document.createElement("style");
@@ -625,19 +649,22 @@
     const base = Object.assign({}, cfg.variables || {});
     const vars = Object.assign({}, base);
     let ocupado = false;
+    const iaReal = cfg.iaReal && cfg.iaReal.url ? cfg.iaReal : null;
+    let modoIA = !!iaReal;
+    const etiqueta = iaReal ? "IA real (demo)" : "simulación";
     const launcher = document.createElement("button");
     launcher.type = "button";
     launcher.className = "vb-launcher fixed z-[60] bottom-4 right-4 sm:bottom-6 sm:right-6 flex items-center justify-center gap-2 rounded-full bg-[#25D366] text-[#06331a] font-semibold shadow-[0_10px_30px_-8px_rgba(37,211,102,.6)] w-14 sm:w-auto sm:pl-4 sm:pr-5 h-14 hover:brightness-105 active:scale-[.98] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40";
     launcher.setAttribute("aria-haspopup", "dialog");
     launcher.setAttribute("aria-expanded", "false");
-    launcher.setAttribute("aria-label", (cfg.textoBoton || "Probar asistente") + " (simulación)");
+    launcher.setAttribute("aria-label", (cfg.textoBoton || "Probar asistente") + " (" + etiqueta + ")");
     launcher.innerHTML = '<i data-lucide="message-circle" class="w-6 h-6"></i><span class="hidden sm:inline text-[15px]">' + VB.esc(cfg.textoBoton || "Probar asistente") + "</span>";
     const panel = document.createElement("section");
     panel.className = "vb-panel vbchat " + tema + " fixed z-[70] inset-0 sm:inset-auto sm:bottom-24 sm:right-6 sm:w-[380px] sm:h-[620px] sm:max-h-[calc(100dvh-8rem)] flex flex-col sm:rounded-2xl overflow-hidden shadow-2xl";
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", (cfg.nombre || "Asistente") + " (simulación)");
+    panel.setAttribute("aria-label", (cfg.nombre || "Asistente") + " (" + etiqueta + ")");
     panel.dataset.open = "false";
-    panel.innerHTML = '<header class="vb-head flex items-center gap-2 px-2 py-1.5 pt-[max(.375rem,env(safe-area-inset-top))]">' + '<button type="button" data-vb="cerrar" class="w-11 h-11 grid place-items-center rounded-full hover:bg-white/10" aria-label="Cerrar"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>' + (cfg.avatar ? '<img src="' + VB.esc(cfg.avatar) + '" alt="" class="w-9 h-9 rounded-full object-contain p-1.5" style="background:' + VB.esc(cfg.avatarFondo || "#000") + '">' : '<div class="w-9 h-9 rounded-full grid place-items-center bg-white/20"><i data-lucide="' + VB.esc(cfg.avatarIcono || "bot") + '" class="w-5 h-5"></i></div>') + '<div class="flex-1 min-w-0 pl-1"><p class="font-semibold text-[15px] leading-tight truncate">' + VB.esc(cfg.nombre) + '</p><p class="vb-sub text-xs leading-tight" data-vb="estado">' + VB.esc(cfg.estado || "en línea") + "</p></div>" + '<button type="button" data-vb="reiniciar" class="w-11 h-11 grid place-items-center rounded-full hover:bg-white/10" aria-label="Reiniciar conversación"><i data-lucide="rotate-ccw" class="w-[18px] h-[18px]"></i></button>' + "</header>" + '<div class="vb-body flex-1 overflow-y-auto px-3 py-3 flex flex-col gap-1.5" data-vb="body" aria-live="polite"></div>' + '<div class="vb-foot px-3 pt-2.5 pb-[max(.75rem,env(safe-area-inset-bottom))]">' + '<div data-vb="acciones" class="flex flex-wrap gap-2 justify-end min-h-[2.75rem]"></div>' + '<p class="text-[11px] mt-2 text-center" style="color:var(--wa-sub)">' + VB.esc(cfg.aviso || "Simulación de demostración") + "</p>" + "</div>";
+    panel.innerHTML = '<header class="vb-head flex items-center gap-2 px-2 py-1.5 pt-[max(.375rem,env(safe-area-inset-top))]">' + '<button type="button" data-vb="cerrar" class="w-11 h-11 grid place-items-center rounded-full hover:bg-white/10" aria-label="Cerrar"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>' + (cfg.avatar ? '<img src="' + VB.esc(cfg.avatar) + '" alt="" class="w-9 h-9 rounded-full object-contain p-1.5" style="background:' + VB.esc(cfg.avatarFondo || "#000") + '">' : '<div class="w-9 h-9 rounded-full grid place-items-center bg-white/20"><i data-lucide="' + VB.esc(cfg.avatarIcono || "bot") + '" class="w-5 h-5"></i></div>') + '<div class="flex-1 min-w-0 pl-1"><p class="font-semibold text-[15px] leading-tight truncate">' + VB.esc(cfg.nombre) + '</p><p class="vb-sub text-xs leading-tight" data-vb="estado">' + VB.esc(cfg.estado || "en línea") + "</p></div>" + '<button type="button" data-vb="reiniciar" class="w-11 h-11 grid place-items-center rounded-full hover:bg-white/10" aria-label="Reiniciar conversación"><i data-lucide="rotate-ccw" class="w-[18px] h-[18px]"></i></button>' + "</header>" + '<div class="vb-body flex-1 overflow-y-auto px-3 py-3 flex flex-col gap-1.5" data-vb="body" aria-live="polite"></div>' + '<div class="vb-foot px-3 pt-2.5 pb-[max(.75rem,env(safe-area-inset-bottom))]">' + '<div data-vb="acciones" class="flex flex-wrap gap-2 justify-end min-h-[2.75rem]"></div>' + '<p class="text-[11px] mt-2 text-center" style="color:var(--wa-sub)" data-vb="aviso">' + VB.esc(cfg.aviso || "Simulación de demostración") + "</p>" + "</div>";
     document.body.appendChild(launcher);
     document.body.appendChild(panel);
     const $ = sel => panel.querySelector('[data-vb="' + sel + '"]');
@@ -815,6 +842,140 @@
       });
       scroll();
     };
+    const MAX_TURNOS_IA = 12;
+    let histIA = [];
+    const nota = texto => {
+      const p = document.createElement("p");
+      p.className = "text-[11px] mt-2 text-center";
+      p.style.color = "var(--wa-sub)";
+      p.textContent = texto;
+      body.appendChild(p);
+      scroll();
+    };
+    const avisoEl = () => $("aviso");
+    const ponerAviso = () => {
+      avisoEl().textContent = modoIA ? "IA real (demo): responde una IA de verdad; nada se registra ni se envía." : cfg.aviso || "Simulación de demostración";
+    };
+    const alSimulador = motivo => {
+      modoIA = false;
+      ocupado = false;
+      ponerAviso();
+      nota(motivo);
+      VB.track("bot_ia_fallo", {
+        motivo: motivo
+      });
+      ir(cfg.pasoInicial || "inicio");
+    };
+    const finalIA = () => {
+      limpiarAcciones();
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "vb-pop w-full h-12 rounded-full bg-[#25D366] text-[#06331a] font-semibold flex items-center justify-center gap-2";
+      b.innerHTML = '<i data-lucide="message-circle" class="w-5 h-5"></i>' + VB.esc(cfg.iaReal && cfg.iaReal.botonFinal || "Continuar en WhatsApp");
+      b.addEventListener("click", () => VB.openWA(numeroWA, cfg.iaReal && cfg.iaReal.mensajeFinal || "Hola, probé el asistente con IA de la demo y quiero uno así.", "bot"));
+      acciones.appendChild(b);
+      acciones.appendChild(chip("Empezar de nuevo", reiniciar, "mx-auto"));
+      VB.icons();
+    };
+    const entradaIA = () => {
+      limpiarAcciones();
+      if (histIA.filter(m => m.rol === "cliente").length >= MAX_TURNOS_IA) {
+        nota("Fin de la demo con IA real. Si quieres uno así para tu negocio, escríbenos.");
+        return finalIA();
+      }
+      const f = document.createElement("form");
+      f.className = "flex w-full gap-2 vb-pop";
+      f.innerHTML = '<input class="vb-input flex-1 rounded-full px-4 h-11 text-[16px] outline-none focus:ring-2 focus:ring-[#25D366]/50" maxlength="300" required placeholder="Escribe un mensaje" aria-label="Tu mensaje">' + '<button class="w-11 h-11 rounded-full bg-[#00A884] text-white grid place-items-center shrink-0" aria-label="Enviar"><i data-lucide="send-horizontal" class="w-5 h-5"></i></button>';
+      f.addEventListener("submit", e => {
+        e.preventDefault();
+        const v = f.querySelector("input").value.trim();
+        if (!v || ocupado) return;
+        f.querySelector("input").value = "";
+        preguntarIA(v);
+      });
+      acciones.appendChild(f);
+      VB.icons();
+      if (panel.dataset.open === "true") setTimeout(() => f.querySelector("input").focus({
+        preventScroll: true
+      }), 50);
+    };
+    const preguntarIA = async texto => {
+      ocupado = true;
+      responder(texto);
+      histIA.push({
+        rol: "cliente",
+        texto: texto
+      });
+      VB.track("bot_ia_mensaje", {});
+      body.querySelectorAll(".vb-check:not(.vb-leido)").forEach(c => c.classList.add("vb-leido"));
+      estado.textContent = "escribiendo…";
+      const t = typingEl();
+      body.appendChild(t);
+      scroll();
+      let r = null, codigo = 0;
+      try {
+        const ctl = new AbortController;
+        const reloj = setTimeout(() => ctl.abort(), 2e4);
+        const resp = await fetch(String(iaReal.url).replace(/\/+$/, "") + "/demo-chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            negocioId: iaReal.negocioId,
+            historial: histIA
+          }),
+          signal: ctl.signal
+        });
+        clearTimeout(reloj);
+        codigo = resp.status;
+        if (resp.ok) r = await resp.json();
+      } catch (e) {}
+      t.remove();
+      estado.textContent = cfg.estado || "en línea";
+      if (!r || !r.respuesta) {
+        histIA.pop();
+        return alSimulador(codigo === 429 ? "Se llegó al límite de la demo con IA real por ahora. Seguimos con la simulación." : "El asistente con IA no respondió. Seguimos con la simulación.");
+      }
+      const hora = now();
+      body.appendChild(bubble(r.respuesta, "bot", hora));
+      scroll();
+      hist.push({
+        de: "bot",
+        texto: r.respuesta,
+        hora: hora
+      });
+      histIA.push({
+        rol: "asistente",
+        texto: r.respuesta
+      });
+      sonar();
+      const ACC = {
+        registrar_prospecto: "registraría tus datos como prospecto y avisaría al negocio",
+        solicitar_cita: "registraría tu solicitud y avisaría al negocio para confirmarla",
+        escalar: "pasaría la conversación a una persona del equipo"
+      };
+      if (ACC[r.accion]) nota("En un negocio real, aquí el asistente " + ACC[r.accion] + ". En esta demo no se guarda ni se envía nada.");
+      ocupado = false;
+      entradaIA();
+    };
+    const iniciarIA = async () => {
+      ocupado = true;
+      limpiarAcciones();
+      ponerAviso();
+      const inicio = cfg.pasos && cfg.pasos[cfg.pasoInicial || "inicio"];
+      const saludos = iaReal.saludo ? [ iaReal.saludo ] : (inicio && inicio.mensajes || []).slice(0, 1);
+      for (const m of saludos) {
+        const txt = VB.fill(m, vars);
+        await decir(txt);
+        histIA.push({
+          rol: "asistente",
+          texto: txt
+        });
+      }
+      ocupado = false;
+      entradaIA();
+    };
     let iniciado = false;
     const reiniciar = () => {
       if (ocupado) return;
@@ -824,6 +985,11 @@
       hist = [];
       borrar();
       VB.track("bot_reiniciado", {});
+      if (iaReal) {
+        modoIA = true;
+        histIA = [];
+        return iniciarIA();
+      }
       ir(cfg.pasoInicial || "inicio");
     };
     const retomar = () => {
@@ -855,7 +1021,7 @@
       VB.track("bot_abierto", {});
       if (!iniciado) {
         iniciado = true;
-        if (!retomar()) ir(cfg.pasoInicial || "inicio");
+        if (modoIA) iniciarIA(); else if (!retomar()) ir(cfg.pasoInicial || "inicio");
       }
       dlg.abrir($("cerrar"));
     };

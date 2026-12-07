@@ -266,6 +266,10 @@ window.SITE_CONFIG = {
   },
   bot: {
     activo: true,
+    iaReal: {
+      url: "",
+      negocioId: "demo-calzado"
+    },
     tema: "claro",
     nombre: "Calzado Arroyo",
     estado: "en línea",

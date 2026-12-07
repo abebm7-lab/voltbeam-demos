@@ -286,6 +286,10 @@ window.SITE_CONFIG = {
   },
   bot: {
     activo: true,
+    iaReal: {
+      url: "",
+      negocioId: "demo-dental"
+    },
     tema: "claro",
     nombre: "Sofi · Dental Alba",
     estado: "en línea",

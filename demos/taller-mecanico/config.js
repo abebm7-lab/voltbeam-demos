@@ -328,6 +328,10 @@ window.SITE_CONFIG = {
   },
   bot: {
     activo: true,
+    iaReal: {
+      url: "",
+      negocioId: "demo-taller"
+    },
     tema: "oscuro",
     nombre: "MotorLab León",
     estado: "en línea",

@@ -56,7 +56,7 @@ window.SITE_CONFIG = {
     metaPixelId: "",
     googleAnalyticsId: ""
   },
-  orden: [ "hero", "servicios", "equipo", "paquetes", "lealtad", "politicas", "ubicacion", "ctaFinal" ],
+  orden: [ "hero", "recomendador", "servicios", "equipo", "galeria", "paquetes", "lealtad", "resenas", "politicas", "ubicacion", "ctaFinal" ],
   secciones: {
     avisoDemo: {
       numero: "524761900495",
@@ -85,6 +85,7 @@ window.SITE_CONFIG = {
       activo: true,
       titulo: "Tu lugar, tu estilista, tu hora.",
       subtitulo: "Corte, color, barba y uñas. Elige con quién y cuándo, y te confirmamos por WhatsApp.",
+      ctaSecundario: "¿Qué te quieres hacer?",
       agenda: {
         titulo: "Agenda tu cita",
         diasAMostrar: 6,
@@ -105,6 +106,93 @@ window.SITE_CONFIG = {
         boton: "Pedir cita por WhatsApp",
         nota: "Te confirmamos la hora exacta por WhatsApp."
       }
+    },
+    recomendador: {
+      activo: true,
+      titulo: "¿Qué te quieres hacer?",
+      subtitulo: "Dos toques y te decimos qué pedir y con quién. Después eliges día y horario.",
+      pregunta1: "¿Qué quieres consentir?",
+      pregunta2: "¿Qué te gustaría?",
+      buscador: true,
+      placeholder: "Mechas, barba, uñas…",
+      boton: "Agendar este servicio",
+      opciones: [ {
+        texto: "Mi cabello",
+        sub: "Corte, color, peinado",
+        icono: "scissors",
+        opciones: [ {
+          texto: "Solo un corte",
+          servicio: "Corte de dama",
+          porque: "Incluye lavado y secado. Ideal para mantener tu forma o hacer un cambio ligero."
+        }, {
+          texto: "Cambiar de color",
+          servicio: "Color completo",
+          porque: "Empezamos con un diagnóstico del cabello para elegir el tono que te va."
+        }, {
+          texto: "Iluminar (mechas)",
+          servicio: "Mechas o balayage",
+          porque: "Luz natural y raíz suave; aparta con tiempo porque dura unas 3 horas."
+        }, {
+          texto: "Peinado para hoy",
+          servicio: "Peinado o planchado",
+          porque: "Listo en menos de una hora. Perfecto para un evento o una cita."
+        } ]
+      }, {
+        texto: "Corte o barba",
+        sub: "Barbería",
+        icono: "user",
+        opciones: [ {
+          texto: "Corte",
+          servicio: "Corte de caballero",
+          porque: "Fade, clásico o con tijera. Dinos cómo lo quieres al llegar."
+        }, {
+          texto: "Barba",
+          servicio: "Barba con toalla caliente",
+          porque: "Perfilado con navaja y toalla caliente."
+        }, {
+          texto: "Las dos cosas",
+          servicio: "Caballero completo",
+          porque: "Corte, barba y lavado en una sola cita: el paquete te sale mejor."
+        }, {
+          texto: "Para mi hijo o hija",
+          servicio: "Corte infantil",
+          porque: "Hasta 12 años, con paciencia y sin prisas."
+        } ]
+      }, {
+        texto: "Uñas o cejas",
+        sub: "Manos, pies y mirada",
+        icono: "sparkles",
+        opciones: [ {
+          texto: "Manos",
+          servicio: "Manicure en gel",
+          porque: "Gel que dura de 2 a 3 semanas, con diseño sencillo si quieres."
+        }, {
+          texto: "Pies",
+          servicio: "Pedicure spa",
+          porque: "Exfoliación, hidratación y esmalte."
+        }, {
+          texto: "Cejas",
+          servicio: "Diseño de cejas",
+          porque: "Forma según tu rostro; listo en 30 minutos."
+        } ]
+      }, {
+        texto: "Un evento",
+        sub: "Boda, XV, graduación",
+        icono: "gem",
+        opciones: [ {
+          texto: "Soy la novia",
+          servicio: "Novia",
+          porque: "Incluye prueba previa. Aparta con anticipo para asegurar la fecha."
+        }, {
+          texto: "Vamos mamá e hija",
+          servicio: "Mamá e hija",
+          porque: "Corte para las dos y peinado sencillo, en la misma cita."
+        }, {
+          texto: "Solo peinado",
+          servicio: "Peinado o planchado",
+          porque: "Llega con el cabello limpio y seco para que dure más."
+        } ]
+      } ]
     },
     servicios: {
       activo: true,
@@ -173,31 +261,61 @@ window.SITE_CONFIG = {
         rol: "Estilista · color",
         categorias: [ "Cabello" ],
         dias: [ 2, 3, 4, 5, 6 ],
-        texto: "Balayage, rubios y cortes con movimiento."
+        texto: "Balayage, rubios y cortes con movimiento.",
+        especialidades: [ "Balayage", "Rubios", "Color" ]
       }, {
         nombre: "Majo",
         rol: "Estilista · corte",
         categorias: [ "Cabello", "Uñas y cejas" ],
         dias: [ 3, 4, 5, 6, 0 ],
-        texto: "Cortes en capas, peinados para evento y cejas."
+        texto: "Cortes en capas, peinados para evento y cejas.",
+        especialidades: [ "Capas", "Peinados", "Cejas" ]
       }, {
         nombre: "Toño",
         rol: "Barbero",
         categorias: [ "Barbería" ],
         dias: [ 2, 3, 4, 5, 6 ],
-        texto: "Fades, clásicos y barba con navaja."
+        texto: "Fades, clásicos y barba con navaja.",
+        especialidades: [ "Fade", "Clásicos", "Navaja" ]
       }, {
         nombre: "Isra",
         rol: "Barbero",
         categorias: [ "Barbería" ],
         dias: [ 4, 5, 6, 0 ],
-        texto: "Diseños y corte infantil con paciencia."
+        texto: "Diseños y corte infantil con paciencia.",
+        especialidades: [ "Diseños", "Infantil", "Barba" ]
       }, {
         nombre: "Caro",
         rol: "Uñas",
         categorias: [ "Uñas y cejas" ],
         dias: [ 2, 3, 5, 6 ],
-        texto: "Gel, diseño sencillo y pedicure spa."
+        texto: "Gel, diseño sencillo y pedicure spa.",
+        especialidades: [ "Gel", "Pedicure", "Diseño" ]
+      } ]
+    },
+    galeria: {
+      activo: true,
+      titulo: "Antes y después",
+      subtitulo: "Desliza para comparar. Aquí van las fotos reales de tus clientas y clientes (con su permiso).",
+      nota: "Ilustraciones de ejemplo, no son fotos de clientes.",
+      lista: [ {
+        titulo: "Balayage",
+        servicio: "Mechas o balayage",
+        ilustracion: "mechon",
+        antes: "",
+        despues: ""
+      }, {
+        titulo: "Diseño de cejas",
+        servicio: "Diseño de cejas",
+        ilustracion: "ceja",
+        antes: "",
+        despues: ""
+      }, {
+        titulo: "Uñas en gel",
+        servicio: "Manicure en gel",
+        ilustracion: "unas",
+        antes: "",
+        despues: ""
       } ]
     },
     paquetes: {
@@ -231,6 +349,11 @@ window.SITE_CONFIG = {
       premio: "50 % de descuento en tu sexto corte",
       nota: "Ejemplo ilustrativo: el negocio define las condiciones."
     },
+    resenas: {
+      activo: true,
+      titulo: "Lo que dicen de nosotros",
+      lista: []
+    },
     politicas: {
       activo: true,
       titulo: "Para que tu cita salga perfecta",
@@ -262,6 +385,10 @@ window.SITE_CONFIG = {
   },
   bot: {
     activo: true,
+    iaReal: {
+      url: "",
+      negocioId: "demo-estetica"
+    },
     tema: "claro",
     nombre: "Estudio Olmo",
     estado: "en línea",
