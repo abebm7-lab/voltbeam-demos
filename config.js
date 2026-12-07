@@ -64,10 +64,10 @@ window.SITE_CONFIG = {
     },
     hero: {
       activo: true,
-      etiqueta: "León, Gto. · Webs y asistentes de IA",
-      titulo: "Tu negocio contesta WhatsApp aunque tú estés dormido.",
-      subtitulo: "Creamos tu página web y un asistente con inteligencia artificial que responde dudas, cotiza y agenda citas por WhatsApp, las 24 horas.",
-      subtituloMovil: "Página web + asistente con IA que responde, cotiza y agenda por WhatsApp 24/7.",
+      etiqueta: "León, Gto. · Páginas web para negocios",
+      titulo: "Tu página agenda y toma pedidos aunque tú estés dormido.",
+      subtitulo: "Creamos tu página web: tus clientes ven tus servicios y precios, eligen día y hora o arman su pedido, y te llega completo por WhatsApp.",
+      subtituloMovil: "Tus clientes agendan o piden desde tu página y te llega completo por WhatsApp.",
       barraMovil: true,
       botonPrincipal: {
         texto: "Pide tu demo gratis",
@@ -83,22 +83,14 @@ window.SITE_CONFIG = {
         estado: "en línea",
         mensajes: [ {
           de: "cliente",
-          texto: "Hola, ¿tienen lugar mañana?",
+          texto: "Hola, soy Ana. Quiero agendar corte y color el sábado 12 de diciembre, en la tarde.",
           hora: "2:14 a.m."
         }, {
           de: "bot",
-          texto: "¡Hola! Sí 😊 Mañana tenemos 10:00 a.m. o 4:30 p.m. ¿Cuál te acomoda?",
-          hora: "2:14 a.m."
-        }, {
-          de: "cliente",
-          texto: "4:30 porfa",
-          hora: "2:15 a.m."
-        }, {
-          de: "bot",
-          texto: "Listo, quedó apartada a las 4:30 p.m. ✅ Te mando recordatorio mañana a mediodía.",
-          hora: "2:15 a.m."
+          texto: "¡Hola Ana! Te esperamos el sábado a las 4:30 p.m. ✅",
+          hora: "8:05 a.m."
         } ],
-        pie: "Mientras dormías, una cita quedó agendada."
+        pie: "Mientras dormías, te llegó una cita completa."
       },
       chatsDemos: [ {
         pestana: "Dentista",
@@ -108,20 +100,12 @@ window.SITE_CONFIG = {
         url: "./demos/consultorio-dental/",
         mensajes: [ {
           de: "cliente",
-          texto: "Hola, ¿tienen lugar mañana para limpieza?",
+          texto: "Hola, soy Laura. Quiero agendar una limpieza dental el martes 15 de diciembre, en la tarde.",
           hora: "11:42 p.m."
         }, {
           de: "bot",
-          texto: "¡Hola! Sí 😊 Mañana tengo 10:00 a.m. o 4:30 p.m. La limpieza es desde $600. ¿Cuál te acomoda?",
-          hora: "11:42 p.m."
-        }, {
-          de: "cliente",
-          texto: "4:30 porfa",
-          hora: "11:43 p.m."
-        }, {
-          de: "bot",
-          texto: "Listo ✅ Quedó apartada a las 4:30 p.m. Un día antes te mando recordatorio con la ubicación.",
-          hora: "11:43 p.m."
+          texto: "¡Hola Laura! Te esperamos el martes a las 4:30 p.m. ✅ Un día antes te mandamos la ubicación.",
+          hora: "8:05 a.m."
         } ]
       }, {
         pestana: "Restaurante",
@@ -131,20 +115,12 @@ window.SITE_CONFIG = {
         url: "./demos/restaurante/",
         mensajes: [ {
           de: "cliente",
-          texto: "¿Siguen abiertos? Quiero 3 de pastor y una horchata",
+          texto: "Hola, quiero hacer un pedido: 3 tacos de pastor y 1 agua de horchata. A domicilio: Madero 123.",
           hora: "9:18 p.m."
         }, {
           de: "bot",
-          texto: "¡Claro! 🌮 3 de pastor + horchata = $101. ¿Para recoger o a domicilio?",
-          hora: "9:18 p.m."
-        }, {
-          de: "cliente",
-          texto: "A domicilio, Madero 123",
-          hora: "9:19 p.m."
-        }, {
-          de: "bot",
-          texto: "Anotado ✅ Te confirmo el envío y sale en 30 a 40 minutos.",
-          hora: "9:19 p.m."
+          texto: "¡Va! 🌮 Sale en 30 a 40 minutos.",
+          hora: "9:20 p.m."
         } ]
       }, {
         pestana: "Taller",
@@ -154,20 +130,12 @@ window.SITE_CONFIG = {
         url: "./demos/taller-mecanico/",
         mensajes: [ {
           de: "cliente",
-          texto: "Mi carro rechina al frenar, ¿cuánto sale?",
-          hora: "7:05 a.m."
+          texto: "Hola, quiero una revisión: rechina al frenar. Auto: Chevrolet Aveo 2015.",
+          hora: "11:58 p.m."
         }, {
           de: "bot",
-          texto: "Suele ser balatas ⚠️ En un sedán, frenos delanteros van de $900 a $1,700 con mano de obra. ¿Lo traes mañana?",
-          hora: "7:05 a.m."
-        }, {
-          de: "cliente",
-          texto: "Sí, en la mañana",
-          hora: "7:06 a.m."
-        }, {
-          de: "bot",
-          texto: "Listo ✅ Te esperamos a las 9:00 a.m. Antes de cambiar nada te mandamos fotos de la pieza.",
-          hora: "7:06 a.m."
+          texto: "Buenos días. Tráelo hoy a las 9:00 a.m.; antes de cambiar nada te mandamos fotos de la pieza.",
+          hora: "8:02 a.m."
         } ]
       }, {
         pestana: "Zapatería",
@@ -177,20 +145,12 @@ window.SITE_CONFIG = {
         url: "./demos/calzado/",
         mensajes: [ {
           de: "cliente",
-          texto: "¿Tienen el botín Alameda en miel? Es para mi tienda, quiero 12 pares",
+          texto: "Hola, quiero hacer un pedido para mi tienda: Botín Alameda, color miel, 12 pares surtidos, precio de mayoreo. Envío a Querétaro.",
           hora: "10:37 p.m."
         }, {
           de: "bot",
-          texto: "¡Sí lo manejamos! Con 12 pares surtidos ya te toca mayoreo: $790 el par, $9,480 en total. ¿Recoges en León o te lo enviamos?",
-          hora: "10:37 p.m."
-        }, {
-          de: "cliente",
-          texto: "Envío a Querétaro",
-          hora: "10:38 p.m."
-        }, {
-          de: "bot",
-          texto: "Va ✅ Te confirmo existencias por talla y el costo del envío antes de pagar.",
-          hora: "10:38 p.m."
+          texto: "¡Gracias! Te confirmamos existencias por talla y el costo del envío antes de pagar.",
+          hora: "9:10 a.m."
         } ]
       }, {
         pestana: "Estética",
@@ -200,20 +160,12 @@ window.SITE_CONFIG = {
         url: "./demos/estetica/",
         mensajes: [ {
           de: "cliente",
-          texto: "¿Tienen lugar con Toño el sábado para corte y barba?",
-          hora: "8:12 a.m."
+          texto: "Hola, soy Ana. Quiero agendar mechas o balayage con Majo el sábado 12 de diciembre, en la tarde.",
+          hora: "11:04 p.m."
         }, {
           de: "bot",
-          texto: "¡Hola! Toño tiene lugar el sábado en la mañana o en la tarde. Corte y barba van en el paquete Caballero completo: $300. ¿Cuál te acomoda?",
-          hora: "8:12 a.m."
-        }, {
-          de: "cliente",
-          texto: "En la tarde",
-          hora: "8:13 a.m."
-        }, {
-          de: "bot",
-          texto: "Listo ✅ Te aparto el sábado en la tarde con Toño y te confirmo la hora exacta por aquí.",
-          hora: "8:13 a.m."
+          texto: "¡Hola Ana! Majo te espera el sábado a la 1:00 p.m. ✅",
+          hora: "9:15 a.m."
         } ]
       }, {
         pestana: "Veterinaria",
@@ -223,23 +175,15 @@ window.SITE_CONFIG = {
         url: "./demos/veterinaria/",
         mensajes: [ {
           de: "cliente",
-          texto: "Hola, ¿cuánto cuesta bañar a mi perrita? Es mediana",
+          texto: "Hola, quiero agendar baño para perro mediano el sábado 12 de diciembre, en la mañana. Mascota: Luna.",
           hora: "9:47 p.m."
         }, {
           de: "bot",
-          texto: "¡Hola! 🐾 El baño para tamaño mediano es de $300 e incluye secado, perfume y moño. ¿Qué día la traes?",
-          hora: "9:47 p.m."
-        }, {
-          de: "cliente",
-          texto: "El sábado en la mañana",
-          hora: "9:48 p.m."
-        }, {
-          de: "bot",
-          texto: "Listo ✅ La aparto el sábado en la mañana y te confirmo la hora exacta por aquí.",
-          hora: "9:48 p.m."
+          texto: "¡Listo! Te esperamos con Luna el sábado a las 10:00 a.m. 🐾",
+          hora: "8:30 a.m."
         } ]
       } ],
-      pieDemos: "Conversaciones de ejemplo de nuestras demos.",
+      pieDemos: "Así te llegan citas y pedidos desde nuestras demos (datos de ejemplo).",
       abrirDemoTexto: "Abrir esta demo"
     },
     contraste: {
@@ -500,7 +444,7 @@ window.SITE_CONFIG = {
         incluye: [ "Asistente de IA en WhatsApp", "Respuestas con la info de tu negocio", "Agenda o toma de pedidos", "Aviso cuando un cliente necesita a una persona" ],
         boton: "Cotizar Atención 24/7",
         destacado: true,
-        etiquetaDestacado: "El más pedido"
+        etiquetaDestacado: ""
       }, {
         nombre: "Crecimiento",
         precio: "",
