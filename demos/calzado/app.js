@@ -119,7 +119,10 @@
   const slug = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const sinAcentos = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const mxn = n => "$" + Number(n || 0).toLocaleString("es-MX");
-  const talla = t => String(t).replace(".5", "½");
+  const talla = t => {
+    const n = Number(String(t).replace(",", ".").replace("½", ".5"));
+    return isNaN(n) ? String(t) : String(n);
+  };
   const rangoTallas = lista => lista.length ? talla(lista[0]) + " al " + talla(lista[lista.length - 1]) : "";
   const MODELOS = {};
   CATS.forEach(cat => (cat.modelos || []).forEach(m => {
@@ -740,7 +743,7 @@
       err.classList.add("hidden");
       const lineas = Object.values(bolsa).map(it => {
         const m = MODELOS[it.id];
-        return "• " + m.nombre + (m.clave ? " (" + m.clave + ")" : "") + ", talla " + it.talla + ", " + it.color + ": " + it.q + (it.q === 1 ? " par" : " pares") + " × " + mxn(precioDe(it)) + " = " + mxn(precioDe(it) * it.q);
+        return "• " + m.nombre + (m.clave ? " (" + m.clave + ")" : "") + ", talla " + talla(it.talla) + ", " + it.color + ": " + it.q + (it.q === 1 ? " par" : " pares") + " × " + mxn(precioDe(it)) + " = " + mxn(precioDe(it) * it.q);
       });
       const n = pares();
       const datos = [ T.pares + ": " + n + (MAY.activo ? hayMayoreo() ? " · Precio de MAYOREO (desde " + MIN + " pares" + (MAY.contar === "modelo" ? " por modelo" : "") + ")" : " · Precio de menudeo" : "") ];

@@ -499,9 +499,12 @@
   }
   VB.rastrearClicsWA();
   document.addEventListener("click", ev => {
-    const d = ev.target.closest("[data-demo]");
-    if (d) VB.track("ver_demo", {
-      demo: d.dataset.demo
+    const d = ev.target.closest && ev.target.closest('a[href*="demos/"]');
+    if (!d) return;
+    const m = d.getAttribute("href").match(/demos\/([^/?#]+)/);
+    VB.track("ver_demo", {
+      demo: m ? m[1] : d.dataset.demo || "",
+      origen: d.dataset.demo ? "portafolio" : d.id === "hero-demo-link" ? "hero" : "enlace"
     });
   });
   VB.activarMenuMovil();

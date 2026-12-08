@@ -362,6 +362,10 @@
   };
   VB.prospecto = (C, opciones) => {
     opciones = opciones || {};
+    if (C.modoDemo) {
+      const m = location.pathname.match(/\/demos\/([^/]+)/);
+      VB.demoActual = m ? m[1] : C.negocio && C.negocio.nombre || "demo";
+    }
     const permitido = C.permitirPersonalizacionURL !== undefined ? !!C.permitirPersonalizacionURL : !!C.modoDemo;
     if (!permitido) return null;
     let q;
@@ -509,6 +513,7 @@
   };
   VB.analytics = cfg => {
     cfg = cfg || {};
+    if (window.self !== window.top) return;
     if (cfg.metaPixelId) {
       !function(f, b, e, v, n, t, s) {
         if (f.fbq) return;
@@ -541,11 +546,29 @@
       window.gtag("js", new Date);
       window.gtag("config", cfg.googleAnalyticsId);
     }
+    if (VB.demoActual && (cfg.metaPixelId || cfg.googleAnalyticsId)) {
+      let desdePrincipal = false;
+      try {
+        const r = new URL(document.referrer);
+        desdePrincipal = r.origin === location.origin && !/\/demos\//.test(r.pathname);
+      } catch (e) {}
+      if (!desdePrincipal) VB.track("demo_abierta", {
+        demo: VB.demoActual,
+        personalizada: VB.prospectoActivo ? "si" : "no"
+      });
+    }
   };
   VB.track = (evento, datos) => {
     try {
       if (window.fbq) {
-        if (evento === "whatsapp_click") window.fbq("track", "Contact", datos || {}); else window.fbq("trackCustom", evento, datos || {});
+        const d = datos || {};
+        const demo = evento === "ver_demo" || evento === "demo_abierta" ? d.demo : evento === "bot_link" && /(^|\/)demos\/[^/]+/.test(d.url || "") ? d.url.match(/demos\/([^/?#]+)/)[1] : "";
+        if (evento === "whatsapp_click") window.fbq("track", "Lead", {
+          origen: d.origen || "general"
+        }); else if (demo) window.fbq("track", "ViewContent", Object.assign({
+          content_name: demo,
+          content_category: "demo"
+        }, d)); else window.fbq("trackCustom", evento, d);
       }
       if (window.gtag) window.gtag("event", evento, datos || {});
     } catch (e) {}
