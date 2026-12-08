@@ -190,9 +190,9 @@ window.SITE_CONFIG = {
       activo: true,
       etiqueta: "Ejemplo ilustrativo",
       titulo: "Son las 2:14 a.m. y alguien quiere agendar.",
-      subtitulo: "Mismo cliente, misma pregunta. Solo cambia una cosa.",
+      subtitulo: "Mismo cliente, misma hora. Solo cambia tu página.",
       sin: {
-        boton: "Sin asistente",
+        boton: "Solo WhatsApp",
         eventos: [ {
           hora: "2:14 a.m.",
           de: "cliente",
@@ -216,55 +216,48 @@ window.SITE_CONFIG = {
         }
       },
       con: {
-        boton: "Con asistente",
+        boton: "Con tu página",
         eventos: [ {
           hora: "2:14 a.m.",
           de: "cliente",
-          texto: "Hola, ¿tienen lugar mañana temprano?"
+          texto: "Hola, soy Laura. Quiero agendar una consulta mañana a las 10:30 a.m.",
+          nota: "Lo eligió en tu página: servicio, día y hora"
         }, {
-          hora: "2:14 a.m.",
+          hora: "8:05 a.m.",
           de: "negocio",
-          texto: "¡Hola! Sí: 9:00 o 10:30 a.m. ¿Cuál te aparto?",
-          nota: "Responde el asistente, en segundos"
-        }, {
-          hora: "2:15 a.m.",
-          de: "cliente",
-          texto: "9:00 porfa"
-        }, {
-          hora: "2:15 a.m.",
-          de: "negocio",
-          texto: "Listo ✅ Quedó a las 9:00. Te mando la ubicación."
+          texto: "¡Buen día, Laura! Te esperamos a las 10:30 ✅",
+          nota: "Tú solo confirmas"
         } ],
         resultado: {
           icono: "calendar-check",
-          texto: "Cita agendada mientras dormías"
+          texto: "Cita lista para confirmar al despertar"
         }
       },
-      nota: "Ejemplo ilustrativo. El asistente responde solo con la información de tu negocio."
+      nota: "Ejemplo ilustrativo. Tu página arma la cita con los datos del cliente; tú la confirmas."
     },
     comoFunciona: {
       activo: true,
-      titulo: "Así trabaja tu asistente",
+      titulo: "Así te llega una cita",
       subtitulo: "Del mensaje a la cita, sin que tengas que estar pegado al celular.",
       pasos: [ {
-        titulo: "Tu cliente escribe",
-        texto: "A cualquier hora, desde tu página o directo a tu WhatsApp.",
+        titulo: "Tu cliente entra a tu página",
+        texto: "A cualquier hora, desde Google, Facebook o el enlace que le mandas.",
         pantalla: {
           tipo: "cliente",
           texto: "Hola, ¿tienen lugar mañana? ¿Cuánto cuesta?",
           hora: "2:14 a.m."
         }
       }, {
-        titulo: "El asistente responde",
-        texto: "Con tus precios, horarios y reglas. Si no sabe algo o es delicado, te pasa la conversación.",
+        titulo: "Tu página le resuelve",
+        texto: "Ve tus precios y horarios, el chat de la página contesta lo básico y él elige día y hora.",
         pantalla: {
           tipo: "bot",
-          texto: "¡Hola! Sí, mañana a las 9:00 o 10:30. La consulta es desde $350. ¿Te la aparto?",
+          texto: "La consulta es desde $350. Elige día y hora y te la mandamos por WhatsApp.",
           hora: "2:14 a.m."
         }
       }, {
         titulo: "Te llega la cita",
-        texto: "Te avisa por WhatsApp con los datos del cliente para que solo confirmes.",
+        texto: "Llega a tu WhatsApp con los datos del cliente para que solo confirmes.",
         pantalla: {
           tipo: "aviso",
           titulo: "Nueva cita por confirmar",
@@ -282,13 +275,13 @@ window.SITE_CONFIG = {
       },
       columnaSolucion: {
         titulo: "Con VoltBeam",
-        puntos: [ "Respuesta en segundos, también fines de semana", "Dudas frecuentes resueltas sin que muevas un dedo", "Citas y cotizaciones listas cuando abres el teléfono", "Seguimiento automático a cada interesado" ]
+        puntos: [ "Tus precios y horarios a la vista, también fines de semana", "Las dudas de siempre resueltas en tu página", "Citas y cotizaciones listas cuando abres el teléfono", "Cada cita o pedido te llega completo por WhatsApp" ]
       }
     },
     servicios: {
       activo: true,
       titulo: "Lo que hacemos",
-      subtitulo: "Dos piezas que funcionan solas o juntas.",
+      subtitulo: "Tu página, con o sin agenda y pedidos.",
       lista: [ {
         icono: "globe",
         titulo: "Página web que vende",
@@ -296,25 +289,26 @@ window.SITE_CONFIG = {
         puntos: [ "Lista en días, no meses", "Pensada para verse en el celular", "Lista para Google y Facebook" ],
         boton: "Cotizar página web"
       }, {
-        icono: "bot",
-        titulo: "Asistente de IA en WhatsApp",
-        descripcion: "Un asistente entrenado con la información de tu negocio que responde, filtra curiosos de clientes reales y agenda.",
-        puntos: [ "Atiende 24/7", "Agenda citas y toma pedidos", "Te pasa la conversación cuando hace falta" ],
-        boton: "Cotizar asistente",
+        icono: "calendar-check",
+        titulo: "Agenda y pedidos en tu página",
+        descripcion: "Tus clientes eligen servicio, día y hora, o arman su pedido, y te llega completo por WhatsApp para que solo confirmes.",
+        puntos: [ "Funciona aunque estés ocupado o dormido", "Chat que responde precios y horarios", "Sin apps ni sistemas nuevos" ],
+        boton: "Cotizar agenda o pedidos",
         destacado: true
       }, {
-        icono: "repeat",
-        titulo: "Seguimiento y recordatorios",
-        descripcion: "Mensajes automáticos para confirmar citas, recordar pagos y volver a contactar a quien no cerró.",
-        puntos: [ "Menos citas perdidas", "Recupera ventas olvidadas", "Sin hojas de Excel" ],
-        boton: "Cotizar seguimiento"
+        icono: "bot",
+        titulo: "Asistente con IA en WhatsApp (piloto)",
+        descripcion: "Lo estamos probando antes de venderlo. Todavía no tiene fecha ni precio; si te interesa, te avisamos cuando esté listo.",
+        puntos: [ "En pruebas", "Contestaría con la información de tu negocio" ],
+        boton: "Avísame cuando esté",
+        mensaje: "Hola VoltBeam, me interesa el asistente con IA en WhatsApp (piloto). Avísenme cuando esté listo."
       } ]
     },
     demos: {
       activo: true,
       titulo: "Pruébalo antes de decidir",
-      subtitulo: "Seis giros, seis estilos distintos. Ábrelas en tu celular: cada una trae sus propias herramientas y su asistente.",
-      botonBot: "Probar el asistente de VoltBeam",
+      subtitulo: "Seis giros, seis estilos distintos. Ábrelas en tu celular: cada una trae sus propias herramientas y su chat.",
+      botonBot: "Probar el chat de VoltBeam",
       selector: true,
       lista: [ {
         activo: true,
@@ -322,11 +316,11 @@ window.SITE_CONFIG = {
         captura: "./assets/demo-dental.webp",
         capturaLarga: "./assets/demo-dental-larga.webp",
         color: "#0F7C7A",
-        descripcion: "Sitio + asistente que agenda valoraciones, atiende urgencias y responde precios.",
+        descripcion: "Sitio con agenda de valoraciones, aviso de urgencias y chat que responde precios.",
         url: "./demos/consultorio-dental/",
         nicho: "Dental",
         tambienPara: "consultorios médicos, fisioterapia, nutrición y psicología.",
-        destacados: [ "Agenda por WhatsApp con día y horario", "«¿Qué necesitas?» que orienta y separa las urgencias", "Asistente que responde precios, horarios y ubicación" ],
+        destacados: [ "Agenda por WhatsApp con día y horario", "«¿Qué necesitas?» que orienta y separa las urgencias", "Chat que responde precios, horarios y ubicación" ],
         icono: "smile",
         etiqueta: "Disponible"
       }, {
@@ -423,7 +417,7 @@ window.SITE_CONFIG = {
         descripcion: "Armamos una prueba con el nombre y los servicios de tu negocio para que la veas funcionando."
       }, {
         titulo: "Lanzamos y ajustamos",
-        descripcion: "Publicamos, revisamos las conversaciones reales y afinamos las respuestas contigo."
+        descripcion: "Publicamos tu página, la pruebas con tus clientes y ajustamos contigo lo que haga falta."
       } ]
     },
     paquetes: {
@@ -438,65 +432,54 @@ window.SITE_CONFIG = {
         incluye: [ "Página web de una sección", "Botón directo a WhatsApp", "Ubicación y horarios", "Lista para compartir en Facebook" ],
         boton: "Cotizar Presencia"
       }, {
-        nombre: "Atención 24/7",
+        nombre: "Página que agenda",
         precio: "",
-        para: "Para no perder ni un mensaje.",
-        incluye: [ "Asistente de IA en WhatsApp", "Respuestas con la info de tu negocio", "Agenda o toma de pedidos", "Aviso cuando un cliente necesita a una persona" ],
-        boton: "Cotizar Atención 24/7",
+        para: "Para que te agenden o te pidan sin que tengas que contestar.",
+        incluye: [ "Todo lo de Presencia", "Agenda con día y horario, o pedido con carrito", "La cita o el pedido te llega completo por WhatsApp", "Chat en tu página con tus precios y horarios" ],
+        boton: "Cotizar Página que agenda",
         destacado: true,
         etiquetaDestacado: ""
       }, {
-        nombre: "Crecimiento",
+        nombre: "Siempre al día",
         precio: "",
-        para: "Página + asistente + seguimiento.",
-        incluye: [ "Todo lo de Presencia y Atención 24/7", "Recordatorios y seguimiento automático", "Reporte mensual de conversaciones", "Ajustes continuos" ],
-        boton: "Cotizar Crecimiento"
+        para: "Página que agenda + cambios cada mes.",
+        incluye: [ "Todo lo de Página que agenda", "Cambios de precios, menú o promociones cada mes", "Secciones nuevas cuando las necesites", "Soporte directo por WhatsApp" ],
+        boton: "Cotizar Siempre al día"
       } ],
       botonPrueba: "O pide tu demo gratis",
       comparativa: {
         titulo: "¿Qué incluye cada opción?",
         filas: [ {
           texto: "Página web pensada para celular",
-          en: [ true, false, true ]
+          en: [ true, true, true ]
         }, {
           texto: "Botón a WhatsApp con mensaje listo",
-          en: [ true, false, true ]
+          en: [ true, true, true ]
         }, {
           texto: "Ubicación, horarios y vista previa para Facebook",
-          en: [ true, false, true ]
+          en: [ true, true, true ]
         }, {
-          texto: "Asistente de IA que contesta las 24 horas",
+          texto: "Agenda de citas o pedidos con carrito",
           en: [ false, true, true ]
         }, {
-          texto: "Agenda citas o toma pedidos",
+          texto: "Te llega completo por WhatsApp",
           en: [ false, true, true ]
         }, {
-          texto: "Te avisa cuando un cliente necesita a una persona",
+          texto: "Chat en la página con tus precios y horarios",
           en: [ false, true, true ]
         }, {
-          texto: "Recordatorios y seguimiento automático",
+          texto: "Cambios de precios, menú o promociones cada mes",
           en: [ false, false, true ]
         }, {
-          texto: "Reporte mensual de conversaciones",
+          texto: "Secciones nuevas cuando las necesites",
           en: [ false, false, true ]
         } ]
       }
     },
-    testimonios: {
-      activo: false,
-      titulo: "Lo que dicen nuestros clientes",
-      lista: [ {
-        nombre: "Nombre del cliente",
-        negocio: "Negocio, colonia",
-        texto: "Testimonio real del cliente.",
-        fuente: "",
-        enlace: ""
-      } ]
-    },
     sobre: {
       activo: true,
       titulo: "Hechos en León, para negocios de León",
-      texto: "VoltBeam nace en León. Aquí se vende por WhatsApp, por recomendación y con atención rápida. Por eso no hay plantillas genéricas: cada página y cada asistente se arma con la forma de hablar y de trabajar de tu negocio.",
+      texto: "VoltBeam nace en León. Aquí se vende por WhatsApp, por recomendación y con atención rápida. Por eso no hay plantillas genéricas: cada página se arma con la forma de hablar y de trabajar de tu negocio.",
       puntos: [ {
         icono: "map-pin",
         texto: "Atención en León"
@@ -505,7 +488,7 @@ window.SITE_CONFIG = {
         texto: "Trato directo por WhatsApp"
       }, {
         icono: "shield-check",
-        texto: "Tú apruebas cada respuesta del asistente"
+        texto: "Tú confirmas cada cita y cada pedido"
       } ]
     },
     faq: {
@@ -516,19 +499,19 @@ window.SITE_CONFIG = {
         respuesta: "Una demo como las de esta página, con el nombre, los servicios y los colores de tu negocio, para que la veas funcionando en tu celular. No tiene costo ni te compromete a nada."
       }, {
         pregunta: "¿Cuánto cuesta?",
-        respuesta: "Depende de lo que necesites: una página sola, el asistente o las dos cosas. Después de ver tu demo te mandamos una cotización por WhatsApp, sin compromiso."
+        respuesta: "Depende de lo que necesites: una página sencilla o una que agenda y toma pedidos. Después de ver tu demo te mandamos una cotización por WhatsApp, sin compromiso."
       }, {
         pregunta: "¿Necesito saber de tecnología?",
         respuesta: "No. En VoltBeam configuramos todo y te enseñamos lo básico en una llamada corta."
       }, {
-        pregunta: "¿El asistente puede equivocarse?",
-        respuesta: "Puede pasar, por eso lo entrenamos solo con tu información, revisamos conversaciones y hacemos que te pase el chat cuando no sabe algo."
+        pregunta: "¿Y el asistente con IA en WhatsApp?",
+        respuesta: "Está en piloto: lo estamos probando antes de venderlo. Si te interesa, dínoslo y te avisamos cuando esté listo."
       }, {
         pregunta: "¿Uso mi mismo número de WhatsApp?",
-        respuesta: "Depende de tu caso. Lo revisamos contigo antes de empezar para no afectar tu operación."
+        respuesta: "Sí. Los botones, las citas y los pedidos de tu página llegan a tu número de siempre."
       }, {
         pregunta: "¿Cuánto tarda?",
-        respuesta: "Una página sencilla puede quedar en pocos días. El asistente depende de cuánta información tenga tu negocio."
+        respuesta: "Una página sencilla puede quedar en pocos días; con agenda o pedidos depende de cuántos servicios o productos tengas."
       } ]
     },
     contacto: {
@@ -536,14 +519,14 @@ window.SITE_CONFIG = {
       titulo: "Cuéntanos de tu negocio",
       subtitulo: "Llena esto en 30 segundos y te abrimos WhatsApp con tu mensaje listo.",
       giros: [ "Clínica o consultorio", "Taller", "Restaurante o comida", "Zapatería o calzado", "Estética o barbería", "Tienda o comercio", "Servicios profesionales", "Otro" ],
-      necesidades: [ "Página web", "Asistente de WhatsApp", "Las dos", "Todavía no sé" ],
+      necesidades: [ "Página web", "Página con agenda o pedidos", "Asistente con IA (piloto)", "Todavía no sé" ],
       boton: "Abrir WhatsApp con mi mensaje",
       mensaje: "Hola VoltBeam, soy {nombre} de {negocio} ({giro}). Me interesa: {necesidad}. {comentario}"
     },
     ctaFinal: {
       activo: true,
       titulo: "Tu próximo cliente ya te está escribiendo.",
-      subtitulo: "Pide tu demo y ve el asistente funcionando con el nombre de tu negocio.",
+      subtitulo: "Pide tu demo y ve tu página funcionando con el nombre de tu negocio.",
       boton: {
         texto: "Pide tu demo gratis",
         mensaje: "prueba"
@@ -551,7 +534,7 @@ window.SITE_CONFIG = {
     },
     footer: {
       activo: true,
-      texto: "Páginas web y asistentes de IA para negocios locales."
+      texto: "Páginas web que agendan y toman pedidos, para negocios de León."
     }
   },
   bot: {
@@ -560,16 +543,16 @@ window.SITE_CONFIG = {
       url: "",
       negocioId: "voltbeam"
     },
-    nombre: "Asistente VoltBeam",
+    nombre: "Chat VoltBeam",
     estado: "en línea",
     avatar: "./assets/logo-mark.png",
-    textoBoton: "Prueba el asistente",
-    aviso: "Simulación: así respondería un asistente de VoltBeam.",
+    textoBoton: "Prueba el chat",
+    aviso: "Simulación: así contestaría el chat de tu página.",
     abrirSolo: false,
     pasoInicial: "inicio",
     pasos: {
       inicio: {
-        mensajes: [ "¡Hola! 👋 Soy el asistente de VoltBeam.", "Así contestaría un asistente en tu negocio. Para empezar, ¿qué tipo de negocio tienes?" ],
+        mensajes: [ "¡Hola! 👋 Soy el chat de VoltBeam.", "Así contestaría el chat de tu página. Para empezar, ¿qué tipo de negocio tienes?" ],
         opciones: [ {
           texto: "Clínica o consultorio",
           ir: "dolor",
@@ -613,10 +596,10 @@ window.SITE_CONFIG = {
           guardar: "problema",
           valor: "me preguntan lo mismo todo el día"
         }, {
-          texto: "Se me olvida dar seguimiento",
+          texto: "Se me pierden citas o pedidos",
           ir: "volumen",
           guardar: "problema",
-          valor: "se me olvida dar seguimiento"
+          valor: "se me pierden citas o pedidos entre tantos mensajes"
         }, {
           texto: "No tengo página web",
           ir: "volumen",
@@ -647,7 +630,7 @@ window.SITE_CONFIG = {
         } ]
       },
       propuesta: {
-        mensajes: [ "Entendido: {giro}, con {volumen} mensajes al día, y el reto es que {problema}.", "Eso lo resuelve un asistente que conteste al instante, aparte lo que necesitas saber y te deje la cita o el pedido listo.", "¿Qué te gustaría hacer?" ],
+        mensajes: [ "Entendido: {giro}, con {volumen} mensajes al día, y el reto es que {problema}.", "Eso lo resuelve una página donde tus clientes vean tus precios, agenden o pidan solos, y te llegue todo completo por WhatsApp.", "¿Qué te gustaría hacer?" ],
         opciones: [ {
           texto: "Quiero mi demo gratis",
           ir: "nombre",
@@ -664,7 +647,7 @@ window.SITE_CONFIG = {
         } ]
       },
       viendo: {
-        mensajes: [ "Va, sin presión 🙂", "Si quieres ver casos completos, abre alguna demo: cada una trae su propio asistente." ],
+        mensajes: [ "Va, sin presión 🙂", "Si quieres ver casos completos, abre alguna demo: cada una trae su propio chat." ],
         opciones: [ {
           texto: "Demo dental",
           url: "./demos/consultorio-dental/"
