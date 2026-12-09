@@ -30,6 +30,7 @@
     continuarPedido: "Revisar y enviar pedido",
     bolsaVacia: "Tu bolsa está vacía. Elige un modelo del catálogo.",
     menudeo: "Menudeo",
+    aCotizar: "Precio a cotizar",
     mayoreo: "Mayoreo",
     mayoreoDesde: "desde {n} pares",
     elegir: "Elegir talla",
@@ -119,6 +120,7 @@
   const slug = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const sinAcentos = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const mxn = n => "$" + Number(n || 0).toLocaleString("es-MX");
+  const cotizar = n => !(Number(n) > 0);
   const talla = t => {
     const n = Number(String(t).replace(",", ".").replace("½", ".5"));
     return isNaN(n) ? String(t) : String(n);
@@ -233,7 +235,7 @@
   const etiquetasDe = m => [].concat(m.etiquetas || [], m.etiqueta ? [ m.etiqueta ] : []);
   const tarjeta = m => {
     const may = conMayoreo(m);
-    return '<li class="flex" data-buscar="' + e(sinAcentos([ m.nombre, m.descripcion, m.clave, m._cat ].concat(m._colores).join(" "))) + '" data-etiquetas="' + e(etiquetasDe(m).join(",")) + '" data-tallas="' + e(m._tallas.join(",")) + '">' + '<article class="flex flex-col w-full rounded-2xl bg-white/60 border border-linea overflow-hidden">' + '<div class="relative bg-superficie">' + '<div class="flex items-center justify-between gap-2 px-3 pt-2.5 text-[11px] font-bold tracking-[0.08em] text-textoSuave"><span>' + e(m.clave || "") + "</span>" + (etiquetasDe(m).includes("Nuevo") ? insignia("Nuevo", "bg-acento text-white") : "") + "</div>" + '<div class="px-3 pb-2">' + vista(m, m._colores[0], "w-full h-auto aspect-[5/3]") + "</div>" + "</div>" + '<div class="flex-1 flex flex-col p-3 sm:p-4">' + '<p class="flex items-center gap-1 mb-1.5" aria-label="Colores: ' + e(m._colores.join(", ")) + '">' + m._colores.map(c => '<span class="w-3.5 h-3.5 rounded-full border border-texto/25" style="background:' + hexDe(c) + '"></span>').join("") + '<span class="ml-1 text-xs text-textoSuave">' + m._colores.length + (m._colores.length === 1 ? " color" : " colores") + "</span></p>" + '<h4 class="font-display font-semibold text-[17px] sm:text-xl leading-tight">' + e(m.nombre) + "</h4>" + '<p class="mt-1 text-sm text-textoSuave leading-snug line-clamp-2 sm:line-clamp-none">' + e(m.descripcion || "") + "</p>" + '<div class="mt-auto pt-3">' + '<p class="text-xl font-extrabold leading-none">' + mxn(m.precio) + ' <span class="text-xs font-semibold text-textoSuave">' + e(T.menudeo.toLowerCase()) + "</span></p>" + (may ? '<p class="mt-1.5 text-sm font-bold text-mayoreo leading-tight">' + mxn(m.precioMayoreo) + ' <span class="font-semibold">' + e(T.mayoreo.toLowerCase()) + " " + e(VB.fill(T.mayoreoDesde, {
+    return '<li class="flex" data-buscar="' + e(sinAcentos([ m.nombre, m.descripcion, m.clave, m._cat ].concat(m._colores).join(" "))) + '" data-etiquetas="' + e(etiquetasDe(m).join(",")) + '" data-tallas="' + e(m._tallas.join(",")) + '">' + '<article class="flex flex-col w-full rounded-2xl bg-white/60 border border-linea overflow-hidden">' + '<div class="relative bg-superficie">' + '<div class="flex items-center justify-between gap-2 px-3 pt-2.5 text-[11px] font-bold tracking-[0.08em] text-textoSuave"><span>' + e(m.clave || "") + "</span>" + (etiquetasDe(m).includes("Nuevo") ? insignia("Nuevo", "bg-acento text-white") : "") + "</div>" + '<div class="px-3 pb-2">' + vista(m, m._colores[0], "w-full h-auto aspect-[5/3]") + "</div>" + "</div>" + '<div class="flex-1 flex flex-col p-3 sm:p-4">' + '<p class="flex items-center gap-1 mb-1.5" aria-label="Colores: ' + e(m._colores.join(", ")) + '">' + m._colores.map(c => '<span class="w-3.5 h-3.5 rounded-full border border-texto/25" style="background:' + hexDe(c) + '"></span>').join("") + '<span class="ml-1 text-xs text-textoSuave">' + m._colores.length + (m._colores.length === 1 ? " color" : " colores") + "</span></p>" + '<h4 class="font-display font-semibold text-[17px] sm:text-xl leading-tight">' + e(m.nombre) + "</h4>" + '<p class="mt-1 text-sm text-textoSuave leading-snug line-clamp-2 sm:line-clamp-none">' + e(m.descripcion || "") + "</p>" + '<div class="mt-auto pt-3">' + (cotizar(m.precio) ? '<p class="text-base font-bold leading-none">' + e(T.aCotizar) + "</p>" : '<p class="text-xl font-extrabold leading-none">' + mxn(m.precio) + ' <span class="text-xs font-semibold text-textoSuave">' + e(T.menudeo.toLowerCase()) + "</span></p>") + (may ? '<p class="mt-1.5 text-sm font-bold text-mayoreo leading-tight">' + mxn(m.precioMayoreo) + ' <span class="font-semibold">' + e(T.mayoreo.toLowerCase()) + " " + e(VB.fill(T.mayoreoDesde, {
       n: MIN
     })) + "</span></p>" : "") + '<button type="button" data-elegir="' + m._id + '" class="mt-3 w-full inline-flex items-center justify-center gap-1.5 h-11 rounded-xl bg-texto text-fondo font-bold text-[15px] hover:brightness-125 active:scale-[.98] transition" aria-label="' + e(T.elegir + ": " + m.nombre) + '"><i data-lucide="ruler" class="w-4 h-4"></i>' + e(T.elegir) + "</button>" + '<p data-en-bolsa="' + m._id + '" class="hidden mt-1.5 text-center text-xs font-bold text-acento"></p>' + "</div>" + "</div>" + "</article>" + "</li>";
   };
@@ -252,7 +254,7 @@
     }).join("") + "</dl>" + "</div></section>";
   };
   R.ctaFinal = s => '<section class="px-5 py-16"><div class="mx-auto max-w-6xl rounded-[2rem] bg-acento text-white px-6 py-12 sm:p-16 flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative overflow-hidden">' + costura("absolute inset-3 w-[calc(100%-1.5rem)] h-[calc(100%-1.5rem)] pointer-events-none", "rgb(255 255 255 / .3)", 24, "c-cta") + '<h2 class="relative font-display font-semibold text-[2.3rem] sm:text-6xl tracking-[-0.03em] leading-none">' + e(s.titulo) + "</h2>" + '<a href="#catalogo" class="relative ' + BTN.claro + '"><i data-lucide="shopping-bag" class="w-5 h-5"></i>' + e(s.boton) + "</a>" + "</div></section>";
-  R.footer = () => '<footer class="px-5 pt-4 pb-32"><div class="mx-auto max-w-6xl border-t border-linea pt-8 flex flex-col sm:flex-row gap-3 justify-between text-sm text-textoSuave">' + '<p><span class="font-display font-semibold text-texto text-base">' + e(N.nombre) + "</span>, " + e(N.direccion) + "</p>" + '<p>Sitio por <a href="../../" class="font-semibold text-texto hover:text-acento">VoltBeam</a></p>' + "</div></footer>";
+  R.footer = () => '<footer class="px-5 pt-4 pb-32"><div class="mx-auto max-w-6xl border-t border-linea pt-8 flex flex-col sm:flex-row gap-3 justify-between text-sm text-textoSuave">' + '<p><span class="font-display font-semibold text-texto text-base">' + e(N.nombre) + "</span>, " + e(N.direccion) + "</p>" + '<p>Sitio por <a href="' + e(C.creditoUrl || "../../") + '" class="font-semibold text-texto hover:text-acento">VoltBeam</a>' + VB.enlacePrivacidad(C.avisoPrivacidad, "../../privacidad.html") + "</p>" + "</div></footer>";
   const P = Object.assign({
     tiposEntrega: [ "Recoger en tienda", "Envío por paquetería" ],
     pedirFactura: true,
@@ -273,6 +275,7 @@
   const aplicaMayoreo = it => conMayoreo(MODELOS[it.id]) && (MAY.contar === "modelo" ? paresDe(it.id) : pares()) >= MIN;
   const precioDe = it => aplicaMayoreo(it) ? MODELOS[it.id].precioMayoreo : MODELOS[it.id].precio;
   const total = () => Object.values(bolsa).reduce((t, it) => t + precioDe(it) * it.q, 0);
+  const hayCotizar = () => Object.values(bolsa).some(it => cotizar(MODELOS[it.id].precio));
   const totalMenudeo = () => Object.values(bolsa).reduce((t, it) => t + MODELOS[it.id].precio * it.q, 0);
   const ahorroPosible = () => Object.values(bolsa).reduce((t, it) => t + (conMayoreo(MODELOS[it.id]) ? (MODELOS[it.id].precio - MODELOS[it.id].precioMayoreo) * it.q : 0), 0);
   const hayMayoreo = () => Object.values(bolsa).some(aplicaMayoreo);
@@ -322,7 +325,7 @@
   const stepper = (k, q, nombre) => '<div class="flex items-center gap-1 rounded-xl bg-superficie p-0.5">' + '<button type="button" data-menos="' + e(k) + '" class="w-11 h-11 rounded-lg bg-fondo grid place-items-center" aria-label="Quitar un par de ' + e(nombre) + '"><i data-lucide="minus" class="w-4 h-4"></i></button>' + '<span class="w-7 text-center font-extrabold tabular-nums">' + q + "</span>" + '<button type="button" data-mas="' + e(k) + '" class="w-11 h-11 rounded-lg bg-acento text-white grid place-items-center" aria-label="Agregar otro par de ' + e(nombre) + '"><i data-lucide="plus" class="w-5 h-5"></i></button>' + "</div>";
   const filaBolsa = (k, it) => {
     const m = MODELOS[it.id], may = aplicaMayoreo(it);
-    return '<li class="py-3 flex items-center gap-3">' + '<span class="w-14 shrink-0 rounded-lg bg-superficie px-1">' + vista(m, it.color, "w-full h-auto") + "</span>" + '<div class="flex-1 min-w-0"><p class="font-bold truncate">' + e(m.nombre) + "</p>" + '<p class="text-sm text-textoSuave truncate">' + e(T.talla) + " " + e(talla(it.talla)) + " · " + e(it.color) + "</p>" + '<p class="text-sm"><span class="font-semibold">' + mxn(precioDe(it) * it.q) + "</span>" + (may ? ' <span class="text-mayoreo font-bold">· ' + e(T.mayoreo.toLowerCase()) + "</span>" : "") + "</p></div>" + stepper(k, it.q, m.nombre) + "</li>";
+    return '<li class="py-3 flex items-center gap-3">' + '<span class="w-14 shrink-0 rounded-lg bg-superficie px-1">' + vista(m, it.color, "w-full h-auto") + "</span>" + '<div class="flex-1 min-w-0"><p class="font-bold truncate">' + e(m.nombre) + "</p>" + '<p class="text-sm text-textoSuave truncate">' + e(T.talla) + " " + e(talla(it.talla)) + " · " + e(it.color) + "</p>" + '<p class="text-sm"><span class="font-semibold">' + (cotizar(precioDe(it)) ? e(T.aCotizar.toLowerCase()) : mxn(precioDe(it) * it.q)) + "</span>" + (may ? ' <span class="text-mayoreo font-bold">· ' + e(T.mayoreo.toLowerCase()) + "</span>" : "") + "</p></div>" + stepper(k, it.q, m.nombre) + "</li>";
   };
   const progresoHTML = () => {
     if (!MAY.activo || !pares() || !Object.values(bolsa).some(it => conMayoreo(MODELOS[it.id]))) return "";
@@ -396,7 +399,7 @@
       el.classList.toggle("hidden", !q);
     });
     document.querySelectorAll("[data-total]").forEach(el => {
-      el.textContent = mxn(t);
+      el.textContent = mxn(t) + (hayCotizar() ? " + " + T.aCotizar.toLowerCase() : "");
     });
     document.querySelectorAll("[data-cuenta]").forEach(el => {
       el.textContent = n;
@@ -541,7 +544,7 @@
     $("#m-q").textContent = mQ;
     const paresConEstos = (MAY.contar === "modelo" ? paresDe(mId) : pares()) + mQ;
     const may = conMayoreo(m) && paresConEstos >= MIN;
-    $("#m-agregar").textContent = T.agregar + " · " + mxn((may ? m.precioMayoreo : m.precio) * mQ);
+    $("#m-agregar").textContent = cotizar(m.precio) ? T.agregar : T.agregar + " · " + mxn((may ? m.precioMayoreo : m.precio) * mQ);
   };
   const abrirModelo = (id, boton) => {
     if (!hojaM || !MODELOS[id]) return;
@@ -551,7 +554,7 @@
     mOrigen = boton || null;
     $("#clave-modelo").textContent = (m.clave ? m.clave + " · " : "") + m._cat;
     $("#titulo-modelo").textContent = m.nombre;
-    $("#precios-modelo").innerHTML = '<p class="text-2xl font-extrabold">' + mxn(m.precio) + ' <span class="text-sm font-semibold text-textoSuave">' + e(T.menudeo.toLowerCase()) + "</span></p>" + (conMayoreo(m) ? '<p class="font-bold text-mayoreo">' + mxn(m.precioMayoreo) + " " + e(T.mayoreo.toLowerCase()) + " " + e(VB.fill(T.mayoreoDesde, {
+    $("#precios-modelo").innerHTML = (cotizar(m.precio) ? '<p class="text-xl font-bold">' + e(T.aCotizar) + "</p>" : '<p class="text-2xl font-extrabold">' + mxn(m.precio) + ' <span class="text-sm font-semibold text-textoSuave">' + e(T.menudeo.toLowerCase()) + "</span></p>") + (conMayoreo(m) ? '<p class="font-bold text-mayoreo">' + mxn(m.precioMayoreo) + " " + e(T.mayoreo.toLowerCase()) + " " + e(VB.fill(T.mayoreoDesde, {
       n: MIN
     })) + (MAY.contar === "modelo" ? " de este modelo" : " surtidos") + "</p>" : "");
     const unico = m._colores.length === 1;
@@ -743,11 +746,11 @@
       err.classList.add("hidden");
       const lineas = Object.values(bolsa).map(it => {
         const m = MODELOS[it.id];
-        return "• " + m.nombre + (m.clave ? " (" + m.clave + ")" : "") + ", talla " + talla(it.talla) + ", " + it.color + ": " + it.q + (it.q === 1 ? " par" : " pares") + " × " + mxn(precioDe(it)) + " = " + mxn(precioDe(it) * it.q);
+        return "• " + m.nombre + (m.clave ? " (" + m.clave + ")" : "") + ", talla " + talla(it.talla) + ", " + it.color + ": " + it.q + (it.q === 1 ? " par" : " pares") + (cotizar(precioDe(it)) ? " (" + T.aCotizar.toLowerCase() + ")" : " × " + mxn(precioDe(it)) + " = " + mxn(precioDe(it) * it.q));
       });
       const n = pares();
       const datos = [ T.pares + ": " + n + (MAY.activo ? hayMayoreo() ? " · Precio de MAYOREO (desde " + MIN + " pares" + (MAY.contar === "modelo" ? " por modelo" : "") + ")" : " · Precio de menudeo" : "") ];
-      datos.push(T.subtotal + ": " + mxn(total()) + (hayMayoreo() && totalMenudeo() > total() ? " (ahorro de " + mxn(totalMenudeo() - total()) + ")" : ""));
+      datos.push(T.subtotal + ": " + mxn(total()) + (hayCotizar() ? " + modelos a cotizar" : "") + (hayMayoreo() && totalMenudeo() > total() ? " (ahorro de " + mxn(totalMenudeo() - total()) + ")" : ""));
       datos.push("Entrega: " + d.entrega);
       if (envio) {
         datos.push("Ciudad de envío: " + d.ciudad.trim());

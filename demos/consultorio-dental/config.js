@@ -119,8 +119,8 @@ window.SITE_CONFIG = {
         icono: "receipt-text",
         texto: "Presupuesto antes de empezar"
       }, {
-        icono: "bell",
-        texto: "Recordatorio por WhatsApp"
+        icono: "calendar-check",
+        texto: "Tu cita te la confirmamos por WhatsApp"
       } ]
     },
     necesidad: {
@@ -311,7 +311,7 @@ window.SITE_CONFIG = {
         texto: "Te damos un presupuesto por escrito antes de empezar. Sin cargos extra a mitad del tratamiento."
       }, {
         titulo: "Citas que sí se respetan",
-        texto: "Llegas a tu hora y te atendemos. Te mandamos recordatorio un día antes por WhatsApp."
+        texto: "Llegas a tu hora y te atendemos. La hora te la confirmamos por WhatsApp, con la ubicación."
       }, {
         titulo: "Sin dolor y sin regaños",
         texto: "Anestesia cuidadosa y un trato amable, aunque tengas años sin ir al dentista."
@@ -325,20 +325,20 @@ window.SITE_CONFIG = {
       cedula: "",
       foto: "",
       texto: "Más de diez años cuidando sonrisas en León. Me gusta explicar cada paso para que decidas con calma y sin presión.",
-      puntos: [ "Atención personalizada", "Equipo esterilizado en cada cita", "Seguimiento por WhatsApp" ]
+      puntos: [ "Atención personalizada", "Equipo esterilizado en cada cita", "Dudas por WhatsApp" ]
     },
     proceso: {
       activo: true,
       titulo: "Agendar es así de fácil",
       pasos: [ {
-        titulo: "Escríbenos por WhatsApp",
-        texto: "Nuestro asistente te responde al momento, de día o de noche."
+        titulo: "Elige tratamiento y día",
+        texto: "En la agenda de esta página. ¿Dudas de precio u horario? Pregúntale al chat."
       }, {
-        titulo: "Elige día y horario",
-        texto: "Te ofrecemos los espacios disponibles y apartamos tu cita."
+        titulo: "Mándala por WhatsApp",
+        texto: "Tu solicitud nos llega completa: tratamiento, día y turno."
       }, {
-        titulo: "Recibe tu recordatorio",
-        texto: "Un día antes te llega la confirmación con la ubicación."
+        titulo: "Te confirmamos la hora",
+        texto: "Te respondemos por WhatsApp con la hora exacta y la ubicación."
       } ]
     },
     testimonios: {
@@ -351,7 +351,7 @@ window.SITE_CONFIG = {
       }, {
         nombre: "Paciente de ejemplo",
         detalle: "Ortodoncia",
-        texto: "Los recordatorios me salvaron, antes siempre se me olvidaban las citas."
+        texto: "Me confirmaron la hora por WhatsApp y me atendieron puntual."
       }, {
         nombre: "Paciente de ejemplo",
         detalle: "Urgencia",
@@ -383,7 +383,7 @@ window.SITE_CONFIG = {
     ctaFinal: {
       activo: true,
       titulo: "Tu próxima cita está a un mensaje.",
-      subtitulo: "Respondemos al momento, también fuera de horario.",
+      subtitulo: "Elige día y turno aquí; te confirmamos la hora por WhatsApp.",
       boton: "Agendar por WhatsApp"
     }
   },
@@ -399,7 +399,7 @@ window.SITE_CONFIG = {
     avatar: "",
     avatarIcono: "smile",
     textoBoton: "Agenda por chat",
-    aviso: "Demo: así respondería el asistente de tu consultorio.",
+    aviso: "Demo: así respondería el chat de la página de tu consultorio.",
     pasoInicial: "inicio",
     pasos: {
       inicio: {
@@ -591,3 +591,5 @@ window.SITE_CONFIG = {
     }
   }
 };
+
+window.SITE_CONFIG.avisoPrivacidad = "";

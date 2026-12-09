@@ -511,6 +511,11 @@
     };
     return api;
   };
+  VB.enlacePrivacidad = (url, porDefecto, separador) => {
+    const u = url === undefined ? porDefecto : url;
+    if (!u) return "";
+    return "<span data-privacidad>" + (separador === undefined ? " · " : separador) + '<a href="' + VB.esc(u) + '" style="text-decoration:underline;text-underline-offset:3px">Aviso de privacidad</a></span>';
+  };
   VB.analytics = cfg => {
     cfg = cfg || {};
     if (window.self !== window.top) return;

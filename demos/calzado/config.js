@@ -276,7 +276,7 @@ window.SITE_CONFIG = {
     avatar: "",
     avatarIcono: "footprints",
     textoBoton: "Pregúntanos",
-    aviso: "Demo: así respondería el asistente de tu zapatería.",
+    aviso: "Demo: así respondería el chat de la página de tu zapatería.",
     pasoInicial: "inicio",
     pasos: {
       inicio: {
@@ -431,3 +431,5 @@ window.SITE_CONFIG = {
     }
   }
 };
+
+window.SITE_CONFIG.avisoPrivacidad = "";

@@ -37,6 +37,10 @@ window.SITE_CONFIG = {
     metaPixelId: "",
     googleAnalyticsId: ""
   },
+  legal: {
+    domicilio: ""
+  },
+  avisoPrivacidad: "./privacidad.html",
   orden: [ "hero", "contraste", "demos", "comoFunciona", "problema", "servicios", "calculadora", "proceso", "paquetes", "testimonios", "faq", "sobre", "contacto", "ctaFinal" ],
   secciones: {
     menu: {
@@ -699,3 +703,5 @@ window.SITE_CONFIG = {
     }
   }
 };
+
+window.SITE_CONFIG.avisoPrivacidad = "";

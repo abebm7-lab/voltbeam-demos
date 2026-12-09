@@ -251,7 +251,7 @@ window.SITE_CONFIG = {
     avatar: "",
     avatarIcono: "utensils",
     textoBoton: "Pregúntanos",
-    aviso: "Demo: así respondería el asistente de tu restaurante.",
+    aviso: "Demo: así respondería el chat de la página de tu restaurante.",
     pasoInicial: "inicio",
     pasos: {
       inicio: {
@@ -377,3 +377,5 @@ window.SITE_CONFIG = {
     }
   }
 };
+
+window.SITE_CONFIG.avisoPrivacidad = "";

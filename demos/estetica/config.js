@@ -395,7 +395,7 @@ window.SITE_CONFIG = {
     avatar: "",
     avatarIcono: "scissors",
     textoBoton: "Agenda por chat",
-    aviso: "Demo: así respondería el asistente de tu estética.",
+    aviso: "Demo: así respondería el chat de la página de tu estética.",
     pasoInicial: "inicio",
     pasos: {
       inicio: {
@@ -562,7 +562,7 @@ window.SITE_CONFIG = {
         }
       },
       cambioCierre: {
-        mensajes: [ "Gracias, {nombre}. Mándanos el mensaje y lo vemos al momento." ],
+        mensajes: [ "Gracias, {nombre}. Mándanos el mensaje y te respondemos por WhatsApp." ],
         final: {
           boton: "Enviar por WhatsApp",
           mensaje: "Hola, soy {nombre}. Quiero {cambio}."
@@ -584,3 +584,5 @@ window.SITE_CONFIG = {
     }
   }
 };
+
+window.SITE_CONFIG.avisoPrivacidad = "";

@@ -338,7 +338,7 @@ window.SITE_CONFIG = {
     avatar: "",
     avatarIcono: "wrench",
     textoBoton: "Chatea con el taller",
-    aviso: "Demo: así respondería el asistente de tu taller.",
+    aviso: "Demo: así respondería el chat de la página de tu taller.",
     pasoInicial: "inicio",
     pasos: {
       inicio: {
@@ -515,3 +515,5 @@ window.SITE_CONFIG = {
     }
   }
 };
+
+window.SITE_CONFIG.avisoPrivacidad = "";

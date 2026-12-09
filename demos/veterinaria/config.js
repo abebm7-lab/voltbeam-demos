@@ -275,7 +275,7 @@ window.SITE_CONFIG = {
     avatar: "",
     avatarIcono: "paw-print",
     textoBoton: "Agenda por chat",
-    aviso: "Demo: así respondería el asistente de tu veterinaria.",
+    aviso: "Demo: así respondería el chat de la página de tu veterinaria.",
     pasoInicial: "inicio",
     pasos: {
       inicio: {
@@ -459,3 +459,5 @@ window.SITE_CONFIG = {
     }
   }
 };
+
+window.SITE_CONFIG.avisoPrivacidad = "";
