@@ -402,6 +402,7 @@
       }
     };
     agenda.addEventListener("change", ev => {
+      VB.trackUnaVez("agenda_usada", {});
       if (ev.target.name === "tratamiento") {
         verTratamiento(ev.target.value);
         return;

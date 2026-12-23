@@ -59,7 +59,7 @@ window.SITE_CONFIG = {
   },
   analitica: {
     metaPixelId: "",
-    googleAnalyticsId: ""
+    googleAnalyticsId: "G-0XR83L841P"
   },
   orden: [ "hero", "urgencias", "servicios", "vacunacion", "esteticaCanina", "ubicacion", "ctaFinal" ],
   secciones: {

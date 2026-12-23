@@ -24,10 +24,13 @@
     a.rel = "noopener";
     a.setAttribute("data-vb-interno", "");
     a.style.display = "none";
+    if (esWA(url)) a.addEventListener("click", sinRastro);
     document.body.appendChild(a);
     a.click();
     a.remove();
   };
+  const esWA = url => /^https:\/\/wa\.me\//.test(url);
+  const sinRastro = ev => ev.stopPropagation();
   VB.openWA = (numero, mensaje, origen) => {
     const url = VB.waUrl(numero, mensaje);
     VB.track("whatsapp_click", {
@@ -70,6 +73,7 @@
       document.body.classList.toggle("vb-aviso-abierto", v);
     };
     ponerAviso(true);
+    el.querySelector("a[data-vb-interno]").addEventListener("click", sinRastro);
     el.querySelector("[data-vb-cerrar-aviso]").addEventListener("click", () => ponerAviso(false));
     const cp = el.querySelector("[data-vb-copiar]");
     if (cp) cp.addEventListener("click", () => VB.copiar(String(mensaje)).then(ok => {
@@ -87,6 +91,12 @@
       const a = ev.target.closest && ev.target.closest('a[href^="https://wa.me"]');
       if (a && !a.hasAttribute("data-vb-interno")) VB.track("whatsapp_click", {
         origen: a.dataset.origen || "enlace"
+      });
+      const barra = ev.target.closest && ev.target.closest("aside");
+      const enBarra = barra && barra.querySelector('[data-origen="aviso-demo"]') && !ev.target.closest('a:not([data-origen="aviso-demo"]), button');
+      const boton = a && /^demo-/.test(a.dataset.origen || "") ? a.dataset.origen : "";
+      if (enBarra || boton) VB.track("quiero_una_asi", {
+        origen: boton || "aviso-demo"
       });
     });
   };
@@ -360,6 +370,14 @@
     for (let i = 0; i < 30 && VB.contraste(c, "#FFFFFF") < 4.5; i++) c = oscurecer(c, .93);
     return c;
   };
+  const limpio = (v, max) => String(v || "").replace(/[\u0000-\u001f\u007f<>{}]/g, "").replace(/\s+/g, " ").trim().slice(0, max);
+  const parametro = n => {
+    try {
+      return new URLSearchParams(location.search).get(n);
+    } catch (e) {
+      return null;
+    }
+  };
   VB.prospecto = (C, opciones) => {
     opciones = opciones || {};
     if (C.modoDemo) {
@@ -374,7 +392,6 @@
     } catch (e) {
       return null;
     }
-    const limpio = (v, max) => String(v || "").replace(/[\u0000-\u001f\u007f<>{}]/g, "").replace(/\s+/g, " ").trim().slice(0, max);
     const out = {};
     const negocio = limpio(q.get("negocio"), 40);
     if (negocio) out.negocio = negocio;
@@ -516,9 +533,30 @@
     if (!u) return "";
     return "<span data-privacidad>" + (separador === undefined ? " · " : separador) + '<a href="' + VB.esc(u) + '" style="text-decoration:underline;text-underline-offset:3px">Aviso de privacidad</a></span>';
   };
+  let analiticaLista = false;
+  const esDeCasa = () => {
+    const v = parametro("yo"), K = "vb_yo";
+    try {
+      if (v === "1") localStorage.setItem(K, "1");
+      if (v === "0") localStorage.removeItem(K);
+      const marcado = localStorage.getItem(K) === "1";
+      if (v === "1" || v === "0") {
+        const u = new URL(location.href);
+        u.searchParams.delete("yo");
+        history.replaceState(history.state, "", u.href);
+      }
+      return marcado;
+    } catch (e) {
+      return v === "1";
+    }
+  };
   VB.analytics = cfg => {
     cfg = cfg || {};
-    if (window.self !== window.top) return;
+    if (analiticaLista || window.self !== window.top) return;
+    if (location.protocol === "file:" || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname)) return;
+    if (esDeCasa()) return;
+    analiticaLista = true;
+    ctx = contexto();
     if (cfg.metaPixelId) {
       !function(f, b, e, v, n, t, s) {
         if (f.fbq) return;
@@ -557,15 +595,52 @@
         const r = new URL(document.referrer);
         desdePrincipal = r.origin === location.origin && !/\/demos\//.test(r.pathname);
       } catch (e) {}
-      if (!desdePrincipal) VB.track("demo_abierta", {
+      if (nuevaEnSesion("demo_abierta")) VB.track("demo_abierta", {
         demo: VB.demoActual,
         personalizada: VB.prospectoActivo ? "si" : "no"
-      });
+      }, desdePrincipal);
+      let seg = 0;
+      const reloj = setInterval(() => {
+        if (document.hidden || ++seg < 30) return;
+        clearInterval(reloj);
+        demoUso("30s");
+      }, 1e3);
     }
   };
-  VB.track = (evento, datos) => {
+  let ctx = null;
+  const contexto = () => ({
+    demo: VB.demoActual || "principal",
+    negocio: limpio(parametro("negocio"), 40),
+    origen: limpio(parametro("o"), 40).toLowerCase() || "directo"
+  });
+  const nuevaEnSesion = evento => {
+    const k = "vb_" + evento + ":" + ctx.demo + ":" + ctx.negocio;
     try {
-      if (window.fbq) {
+      const antes = Number(sessionStorage.getItem(k)) || 0;
+      sessionStorage.setItem(k, String(Date.now()));
+      return Date.now() - antes > 30 * 6e4;
+    } catch (e) {
+      return true;
+    }
+  };
+  const PASOS = [ "agenda_usada", "cita_enviada", "necesidad_usada", "msi_usado", "recomendador_usado", "vacunas_usado", "agregar_platillo", "agregar_modelo", "apartar_modelo", "pedido_enviado", "reserva_enviada", "cotizador_usado", "cotizacion_impresa", "cotizacion_enviada", "sintoma", "revision_pedida", "mantenimiento_usado", "seguimiento" ];
+  let usoMedido = false;
+  const demoUso = motivo => {
+    if (usoMedido || !ctx || !VB.demoActual) return;
+    usoMedido = true;
+    if (nuevaEnSesion("demo_uso")) VB.track("demo_uso", {
+      motivo: motivo
+    });
+  };
+  const paraGA = datos => {
+    const d = Object.assign({}, datos);
+    if (d.origen !== undefined) d.boton = d.origen;
+    if (d.demo !== undefined && d.demo !== ctx.demo) d.demo_destino = d.demo;
+    return Object.assign(d, ctx);
+  };
+  VB.track = (evento, datos, soloGA) => {
+    try {
+      if (window.fbq && !soloGA) {
         const d = datos || {};
         const demo = evento === "ver_demo" || evento === "demo_abierta" ? d.demo : evento === "bot_link" && /(^|\/)demos\/[^/]+/.test(d.url || "") ? d.url.match(/demos\/([^/?#]+)/)[1] : "";
         if (evento === "whatsapp_click") window.fbq("track", "Lead", {
@@ -575,7 +650,8 @@
           content_category: "demo"
         }, d)); else window.fbq("trackCustom", evento, d);
       }
-      if (window.gtag) window.gtag("event", evento, datos || {});
+      if (window.gtag && ctx) window.gtag("event", evento, paraGA(datos));
+      if (PASOS.includes(evento)) demoUso("herramienta");
     } catch (e) {}
   };
   const yaRegistrados = {};

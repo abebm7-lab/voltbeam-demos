@@ -260,7 +260,9 @@
       window.print();
     });
     fc.addEventListener("input", calcular);
-    fc.addEventListener("change", calcular);
+    fc.addEventListener("change", () => {
+      if (calcular().elegidos.length) VB.trackUnaVez("cotizador_usado", {});
+    });
     fc.addEventListener("submit", ev => {
       ev.preventDefault();
       const r = calcular();

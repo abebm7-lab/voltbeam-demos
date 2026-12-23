@@ -66,7 +66,7 @@ window.SITE_CONFIG = {
   },
   analitica: {
     metaPixelId: "",
-    googleAnalyticsId: ""
+    googleAnalyticsId: "G-0XR83L841P"
   },
   orden: [ "hero", "necesidad", "confianza", "tratamientos", "financiamiento", "porque", "antesDespues", "doctora", "proceso", "testimonios", "faq", "ubicacion", "ctaFinal" ],
   secciones: {

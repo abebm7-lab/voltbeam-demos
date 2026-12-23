@@ -40,7 +40,7 @@ window.SITE_CONFIG = {
   },
   analitica: {
     metaPixelId: "",
-    googleAnalyticsId: ""
+    googleAnalyticsId: "G-0XR83L841P"
   },
   orden: [ "hero", "cotizador", "sintomas", "mantenimiento", "seguimiento", "servicios", "garantia", "ubicacion" ],
   menu: {

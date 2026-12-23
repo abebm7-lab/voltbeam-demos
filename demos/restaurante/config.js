@@ -57,7 +57,7 @@ window.SITE_CONFIG = {
   },
   analitica: {
     metaPixelId: "",
-    googleAnalyticsId: ""
+    googleAnalyticsId: "G-0XR83L841P"
   },
   orden: [ "hero", "promos", "menu", "reservar", "ubicacion", "ctaFinal" ],
   secciones: {
